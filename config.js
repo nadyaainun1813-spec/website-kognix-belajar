@@ -11,6 +11,6 @@
    memakai contoh isi dari data.js, dan perubahan tidak disimpan.
    ===================================================================== */
 window.KOGNIX_CONFIG = {
-  SUPABASE_URL: '',
-  SUPABASE_ANON_KEY: '',
+  SUPABASE_URL: 'https://lzucpqcjrfcvytxndxig.supabase.co',
+  SUPABASE_ANON_KEY: 'sb_publishable_psAimShqgWa4utpyDp7Y8w_MjicxJ0T',
 };
