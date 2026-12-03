@@ -8,16 +8,17 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-/* VOICE everyday learning for every age: cheerful and warm, tidy like a good textbook
-   IDEA the Kognix classroom: green chalkboard band, cream paper cards, one chalk colour per school level
-   PICTURE the level-and-class picker itself, drawn as four illustrated tiles, then the class's own lessons
+/* VOICE student side: cheerful classroom; admin side: quiet, dense office tool
+   IDEA the Kognix classroom (green chalkboard, cream paper, one chalk colour per school level) vs. a teacher's register book
+   PICTURE students: the level-and-class picker drawn as illustrated tiles; admin: the content table itself
    COLOUR chalkboard green #1d4d3e, cream paper, level accents (PAUD amber, SD pink, SMP blue, SMA/SMK indigo), yellow focus
-   TYPE Fredoka (rounded, like the Kognix slides) + Plus Jakarta Sans for reading
-   LAYOUT hero = title + picker; class band with progress; Materi cards, Latihan, Video grid; phone stacks */
+   TYPE Fredoka (rounded, like the Kognix slides) + Plus Jakarta Sans for reading and for the admin tables
+   LAYOUT login: green story panel + form card; student: hero picker, class band, lessons; admin: top bar, side menu, filters, table, side editor */
 :root{color-scheme:light dark;
 --bg:light-dark(#fff8ec,#0f1d19);--paper:light-dark(#ffffff,#172b25);--ink:light-dark(#18302a,#f3efe4);
 --muted:light-dark(#4b6159,#b3c4bc);--line:light-dark(#eadfca,#2c463e);--green:#1d4d3e;--yellow:#f4c440;
---ok:light-dark(#17794d,#72e0a8);--bad:light-dark(#b8193f,#ff8fa4);--acc:#e84864}
+--ok:light-dark(#17794d,#72e0a8);--bad:light-dark(#b8193f,#ff8fa4);--acc:#e84864;
+--abg:light-dark(#f4f6f5,#0e1714);--apaper:light-dark(#ffffff,#16221e);--aline:light-dark(#dfe5e2,#2a3a35)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 body[data-level=paud]{--acc:#f59e0b}body[data-level=sd]{--acc:#e84864}body[data-level=smp]{--acc:#1c86c8}body[data-level=sma]{--acc:#6d5bd0}
 body{--acc-ink:color-mix(in srgb,var(--acc) 68%,var(--ink));--acc-soft:color-mix(in srgb,var(--acc) 15%,var(--paper))}
@@ -25,9 +26,11 @@ body{--acc-ink:color-mix(in srgb,var(--acc) 68%,var(--ink));--acc-soft:color-mix
 html{scroll-behavior:smooth;scroll-padding-top:76px}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:Fredoka,"Plus Jakarta Sans",sans-serif;font-weight:600;line-height:1.1;letter-spacing:-.01em;text-wrap:balance;margin:0}
-h1{font-size:clamp(36px,5.4vw,58px)}h2{font-size:clamp(28px,3.6vw,40px)}h3{font-size:21px}
+h1{font-size:clamp(34px,5vw,56px)}h2{font-size:clamp(28px,3.6vw,40px)}h3{font-size:21px}
 p{margin:0}img{max-width:100%;height:auto;display:block}
-button,input,select,textarea{font:inherit}
+button,input,select,textarea{font:inherit;color:inherit}
+[hidden]{display:none!important}
+.view{display:none}body[data-view=login] #vLogin,body[data-view=siswa] #vSiswa,body[data-view=admin] #vAdmin,body[data-view=loading] #vLoading{display:block}
 .wrap{max-width:1240px;margin:0 auto}
 .band{padding:clamp(36px,5vw,72px) max(5vw,16px)}
 .lead{font-size:17px;color:var(--muted);max-width:64ch;margin-top:10px}
@@ -36,19 +39,46 @@ button,input,select,textarea{font:inherit}
 .btn:hover{transform:translateY(-1px)}.btn:active{transform:translateY(1px)}
 .btn.pri{background:var(--yellow);color:#1b2a24}.btn.acc{background:var(--acc);color:#fff}
 body[data-level=paud] .btn.acc{color:#2a1a00}
-.btn.line{border-color:var(--line);background:var(--paper)}.btn.soft{background:var(--acc-soft)}
+.btn.line{border-color:var(--line);background:var(--paper)}
 .btn[aria-pressed=true]{background:var(--acc-soft);border-color:var(--acc)}
+.btn[disabled]{opacity:.5;cursor:not-allowed;transform:none}
 :focus-visible{outline:3px solid var(--yellow);outline-offset:3px;border-radius:10px}
-/* top bar */
+.note{background:#fff3c4;color:#4a3b00;padding:10px max(5vw,16px);font-size:14px;font-weight:600;text-align:center}
+.loading{display:grid;place-items:center;min-height:60vh;font:600 22px Fredoka,sans-serif;color:var(--muted)}
+
+/* ---------- login ---------- */
+.lgrid{min-height:100vh;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr)}
+.lstory{background:var(--green);color:#fff7e8;padding:clamp(28px,5vw,64px);display:flex;flex-direction:column;justify-content:space-between;gap:28px}
+.lstory .lead{color:#d6e7de}
+.ltiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;max-width:460px}
+.ltile{background:#fff7e8;color:#18302a;border-radius:18px;padding:12px;display:flex;gap:10px;align-items:center;font:600 18px Fredoka,sans-serif}
+.ltile svg{width:44px;height:44px;flex:none}
+.lform{display:grid;place-items:center;padding:clamp(24px,5vw,56px) max(5vw,16px)}
+.lcard{width:100%;max-width:420px;background:var(--paper);border:1px solid var(--line);border-radius:28px;padding:clamp(22px,4vw,36px)}
+.ltabs{display:grid;grid-template-columns:1fr 1fr;background:var(--bg);border-radius:999px;padding:4px;margin:18px 0 20px}
+.ltabs button{min-height:44px;border:0;border-radius:999px;background:none;font-weight:700;cursor:pointer;color:var(--muted)}
+.ltabs button[aria-selected=true]{background:var(--green);color:#fff}
+.field{display:grid;gap:6px;font-weight:700;font-size:15px;margin-bottom:14px}
+.field input{font-size:16px;min-height:46px;padding:8px 14px;border-radius:14px;border:2px solid var(--line);background:var(--bg)}
+.field input:focus{border-color:var(--green);outline:none}
+.err{color:var(--bad);font-weight:600;font-size:15px;min-height:22px;margin:6px 0}
+.okmsg{color:var(--ok);font-weight:600;font-size:15px}
+.demo{border-top:1px dashed var(--line);margin-top:18px;padding-top:16px;display:grid;gap:8px}
+
+/* ---------- siswa ---------- */
 .top{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
-.top .bar{display:flex;align-items:center;gap:14px;padding:10px max(5vw,16px)}
-.logo{display:flex;align-items:center;gap:10px;font:600 20px Fredoka,sans-serif;white-space:nowrap;background:none;border:0;color:inherit;cursor:pointer;padding:4px}
+.top .bar{display:flex;align-items:center;gap:12px;padding:10px max(5vw,16px)}
+.logo{display:flex;align-items:center;gap:10px;font:600 20px Fredoka,sans-serif;white-space:nowrap;background:none;border:0;cursor:pointer;padding:4px}
 .logo b{color:#d23a5a;font-weight:600}
 .nav{display:flex;gap:2px;overflow-x:auto;flex:1;scrollbar-width:none}
 .nav button{flex:none;border:0;background:none;color:var(--muted);font-weight:600;font-size:15px;padding:10px 12px;border-radius:999px;cursor:pointer}
 .nav button:hover{background:var(--acc-soft);color:var(--ink)}
-.cur{flex:none;border:2px solid var(--acc);background:var(--acc-soft);color:var(--ink);border-radius:999px;padding:7px 14px;font-weight:700;font-size:14px;cursor:pointer;white-space:nowrap}
-/* hero + picker */
+.cur{flex:none;border:2px solid var(--acc);background:var(--acc-soft);border-radius:999px;padding:7px 14px;font-weight:700;font-size:14px;cursor:pointer;white-space:nowrap}
+.who{display:flex;align-items:center;gap:8px;flex:none}
+.avatar{width:36px;height:36px;border-radius:50%;background:var(--green);color:#fff;display:grid;place-items:center;font:600 16px Fredoka,sans-serif}
+.who .btn{min-height:38px;padding:6px 14px;font-size:14px}
+.prevbar{background:#1d4d3e;color:#fff7e8;display:flex;flex-wrap:wrap;gap:8px 16px;justify-content:center;align-items:center;padding:8px 16px;font-size:14px;font-weight:600}
+.prevbar .btn{min-height:34px;padding:4px 14px;font-size:14px;border-color:#fff7e8}
 .hero{background:var(--green);color:#fff7e8}
 .hero .lead{color:#d6e7de}
 .picker{margin-top:28px;background:#fff7e8;color:#18302a;border-radius:28px;padding:clamp(16px,2.6vw,28px);box-shadow:0 10px 0 #143a2f}
@@ -60,20 +90,20 @@ body[data-level=paud] .btn.acc{color:#2a1a00}
 .lvl b{display:block;font:600 21px Fredoka,sans-serif}.lvl span{font-size:14px;color:#4b6159}
 .classes{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;align-items:center}
 .classes .lab{font-weight:700;margin-right:4px}
-.classes button{min-height:44px;min-width:92px;border-radius:14px;border:2px solid #eadfca;background:#fff;color:#18302a;font-weight:700;cursor:pointer;padding:6px 14px}
+.classes button{min-height:48px;min-width:96px;border-radius:14px;border:2px solid #eadfca;background:#fff;color:#18302a;font-weight:700;cursor:pointer;padding:4px 14px;display:grid;line-height:1.2}
+.classes button small{font-size:12px;font-weight:600;color:#4b6159}
 .classes button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.classes button[aria-pressed=true] small{color:#fff}
 body[data-level=paud] .classes button[aria-pressed=true]{color:#2a1a00}
-/* class band */
 .cband{background:var(--acc-soft);border-bottom:1px solid var(--line)}
 .crow{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,380px);gap:20px 40px;align-items:center}
 .tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .tag{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:4px 12px;font-size:14px;font-weight:700;background:var(--paper);border:1px solid var(--line);white-space:nowrap}
 .prog{background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:16px 18px}
-.prog .row{display:flex;justify-content:space-between;font-weight:700}
+.prog .row{display:flex;justify-content:space-between;gap:10px;font-weight:700}
 .meter{height:12px;border-radius:999px;background:var(--line);overflow:hidden;margin-top:8px}
 .meter i{display:block;height:100%;width:0;background:var(--acc);transition:width .5s}
 .shead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:12px 24px;margin-bottom:24px}
-/* materi */
 .tgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:start}
 .card{background:var(--paper);border:1px solid var(--line);border-radius:24px;padding:clamp(18px,2.4vw,28px);display:flex;flex-direction:column;gap:14px;animation:rise .45s ease both}
 @keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
@@ -84,7 +114,6 @@ body[data-level=paud] .classes button[aria-pressed=true]{color:#2a1a00}
 .card .act{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto}
 .dots{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}
 .dots i{width:30px;height:30px;border-radius:50%;background:var(--acc);display:block}
-/* fraction tool */
 .ftool{background:var(--bg);border-radius:18px;padding:14px;display:grid;gap:10px}
 .discs{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px}
 .discs svg{width:100%;max-width:150px;aspect-ratio:1;margin:auto;display:block}
@@ -94,9 +123,8 @@ body[data-level=paud] .classes button[aria-pressed=true]{color:#2a1a00}
 .flab{text-align:center;font-size:26px;margin-top:4px}
 .frow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .frow input{flex:1;accent-color:var(--acc);height:44px;min-width:140px}
-/* latihan */
 .qtabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
-.qtabs button{min-height:44px;border-radius:999px;border:2px solid var(--line);background:var(--paper);color:var(--ink);font-weight:700;padding:6px 16px;cursor:pointer}
+.qtabs button{min-height:44px;border-radius:999px;border:2px solid var(--line);background:var(--paper);font-weight:700;padding:6px 16px;cursor:pointer}
 .qtabs button[aria-selected=true]{border-color:var(--acc);background:var(--acc);color:#fff}
 body[data-level=paud] .qtabs button[aria-selected=true]{color:#2a1a00}
 .quiz{display:grid;grid-template-columns:minmax(0,1fr) minmax(240px,320px);gap:20px;align-items:start}
@@ -105,7 +133,7 @@ body[data-level=paud] .qtabs button[aria-selected=true]{color:#2a1a00}
 .q p.t{font-weight:700;font-size:18px}
 body[data-level=paud] .q p.t{font-size:22px}
 .opts{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
-.opts button{min-height:48px;min-width:64px;padding:8px 16px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font-weight:700;font-size:16px;cursor:pointer}
+.opts button{min-height:48px;min-width:64px;padding:8px 16px;border-radius:14px;border:2px solid var(--line);background:var(--bg);font-weight:700;font-size:16px;cursor:pointer}
 body[data-level=paud] .opts button{font-size:24px;min-width:80px}
 .opts button:hover:not([disabled]){border-color:var(--acc)}
 .opts button.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 15%,var(--paper))}
@@ -114,396 +142,245 @@ body[data-level=paud] .opts button{font-size:24px;min-width:80px}
 .fb{margin-top:10px;font-weight:600}.fb.ok{color:var(--ok)}.fb.no{color:var(--bad)}
 .score{position:sticky;top:90px}
 .big{font:600 52px Fredoka,sans-serif;line-height:1}
-/* video */
 .vgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:20px}
-.vgroup+.vgroup{margin-top:30px}.vgroup h3{margin-bottom:14px}
 .vcard{background:var(--paper);border:1px solid var(--line);border-radius:22px;overflow:hidden;display:flex;flex-direction:column;animation:rise .45s ease both}
 .player{aspect-ratio:16/9;background:#0e1c18;position:relative}
 .player video,.player iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
 .facade{position:absolute;inset:0;border:0;cursor:pointer;background:#1d4d3e center/cover;display:grid;place-items:center;color:#fff}
 .facade span{width:68px;height:68px;border-radius:50%;background:var(--acc);display:grid;place-items:center;box-shadow:0 6px 20px rgba(0,0,0,.3)}
-.ph{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:16px;background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--acc) 10%,var(--paper)) 0 14px,var(--paper) 14px 28px);color:var(--ink)}
+.ph{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:16px;background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--acc) 10%,var(--paper)) 0 14px,var(--paper) 14px 28px)}
 .ph b{display:block;font:600 19px Fredoka,sans-serif}
 .vbody{padding:16px 18px;display:flex;flex-direction:column;gap:8px;flex:1}
 .vbody .tp{font-size:13px;font-weight:700;color:var(--acc-ink)}
 .meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:6px}
 .meta .tag{font-size:13px;padding:2px 10px}
 .filters{display:flex;flex-wrap:wrap;gap:8px}
-.addp{background:var(--paper);border:2px solid var(--acc);border-radius:24px;padding:clamp(18px,2.4vw,28px);margin-bottom:28px}
-.form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 18px;margin-top:14px}
-.form label{display:grid;gap:6px;font-weight:700;font-size:15px}
-.form .full{grid-column:1/-1}
-.form input[type=text],.form input[type=url],.form select,.form textarea{font-size:16px;min-height:44px;padding:8px 12px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
-.src{display:flex;flex-wrap:wrap;gap:16px;font-weight:600}.src label{display:flex;gap:8px;align-items:center;font-weight:600}
-.src input{width:20px;height:20px;accent-color:var(--acc)}
-.code{width:100%;min-height:150px;font:13px/1.5 ui-monospace,Consolas,monospace;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:10px}
-.msg{font-weight:700;margin-top:10px}
-footer{background:var(--green);color:#d6e7de;padding:26px max(5vw,16px);font-size:15px}
-footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px 24px;align-items:center}
-footer .btn{border-color:#d6e7de;color:#fff7e8}
-@media(max-width:900px){.levels{grid-template-columns:repeat(2,minmax(0,1fr))}.crow,.quiz{grid-template-columns:minmax(0,1fr)}.tgrid{grid-template-columns:minmax(0,1fr)}.score{position:static}}
-@media(max-width:600px){.lvl{grid-template-columns:44px minmax(0,1fr);padding:10px}.lvl svg{width:44px;height:44px}.lvl b{font-size:18px}.classes button{min-width:0;flex:1 1 30%}.form{grid-template-columns:minmax(0,1fr)}.logo span{display:none}.top .bar{gap:8px}}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.pcard{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:14px 16px;display:grid;gap:6px}
+.pcard button{justify-self:start;min-height:36px;padding:4px 14px;font-size:14px}
+footer.sfoot{background:var(--green);color:#d6e7de;padding:24px max(5vw,16px);font-size:15px}
+footer.sfoot .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px 24px;align-items:center}
+footer.sfoot .btn{border-color:#d6e7de;color:#fff7e8}
+
+/* ---------- admin: compact, functional ---------- */
+#vAdmin{background:var(--abg);min-height:100vh;font-size:15px}
+.atop{position:sticky;top:0;z-index:30;height:56px;background:var(--green);color:#fff;display:flex;align-items:center;gap:14px;padding:0 16px}
+.atop .logo{font-size:18px;color:#fff}.atop .logo b{color:#ffd35c}
+.atop .sp{flex:1}
+.atop .btn{min-height:36px;padding:4px 14px;font-size:14px;white-space:nowrap;border-color:rgba(255,255,255,.5);color:#fff}
+.atop .nm{font-size:14px;font-weight:600;white-space:nowrap}
+.alay{display:grid;grid-template-columns:210px minmax(0,1fr)}
+.aside{border-right:1px solid var(--aline);padding:14px 10px;position:sticky;top:56px;height:calc(100vh - 56px);display:flex;flex-direction:column;gap:2px;background:var(--apaper)}
+.aside button{display:flex;justify-content:space-between;align-items:center;text-align:left;min-height:40px;border:0;border-radius:10px;padding:6px 12px;background:none;font-weight:600;cursor:pointer;color:var(--muted)}
+.aside button[aria-current=page]{background:color-mix(in srgb,var(--green) 12%,var(--apaper));color:var(--ink)}
+.aside button span{font-size:12px;background:var(--abg);border-radius:999px;padding:1px 8px}
+.amain{padding:18px clamp(14px,2vw,28px) 40px}
+.ahead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+.ahead h1{font-size:24px;font-family:"Plus Jakarta Sans",sans-serif;font-weight:700;letter-spacing:-.01em}
+.abtn{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:4px 12px;border-radius:8px;border:1px solid var(--aline);background:var(--apaper);font-weight:600;font-size:14px;cursor:pointer;white-space:nowrap}
+.abtn:hover{border-color:var(--green)}
+.abtn.pri{background:var(--green);border-color:var(--green);color:#fff}
+.abtn.dang{color:var(--bad)}.abtn.dang.arm{background:var(--bad);border-color:var(--bad);color:#fff}
+.abtn[disabled]{opacity:.5;cursor:not-allowed}
+.afil{display:flex;flex-wrap:wrap;gap:8px;align-items:end;background:var(--apaper);border:1px solid var(--aline);border-radius:10px;padding:10px 12px;margin-bottom:12px}
+.afil label{display:grid;gap:3px;font-size:12px;font-weight:700;color:var(--muted)}
+.afil select,.afil input,.aform input,.aform select,.aform textarea{font-size:15px;min-height:36px;padding:5px 9px;border-radius:8px;border:1px solid var(--aline);background:var(--abg)}
+.afil input[type=search]{min-width:200px}
+.tbl{background:var(--apaper);border:1px solid var(--aline);border-radius:10px;overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{text-align:left;font-size:12px;color:var(--muted);font-weight:700;background:var(--abg);position:sticky;top:0}
+th,td{padding:8px 12px;border-bottom:1px solid var(--aline);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td.cls{white-space:nowrap}td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+td.acts{white-space:nowrap;text-align:right}
+td.acts .abtn{min-height:30px;padding:2px 9px;font-size:13px}
+.pill{display:inline-block;border-radius:999px;padding:1px 8px;font-size:12px;font-weight:700;background:var(--abg);border:1px solid var(--aline);white-space:nowrap}
+.pill.warn{background:#fff1cf;border-color:#f2d27a;color:#6a4b00}
+.empty{padding:28px;text-align:center;color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.stat{background:var(--apaper);border:1px solid var(--aline);border-radius:10px;padding:12px 14px}
+.stat b{display:block;font-size:26px;font-variant-numeric:tabular-nums}
+.stat span{font-size:13px;color:var(--muted)}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(480px,100%);background:var(--apaper);border-left:1px solid var(--aline);box-shadow:-10px 0 30px rgba(0,0,0,.12);z-index:50;display:flex;flex-direction:column}
+.drawer header{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--aline)}
+.drawer header h2{font:700 17px "Plus Jakarta Sans",sans-serif}
+.aform{padding:14px 16px;overflow-y:auto;display:grid;gap:12px;flex:1}
+.aform label{display:grid;gap:4px;font-size:13px;font-weight:700}
+.aform .hint{font-weight:400;color:var(--muted);font-size:12px}
+.aform textarea{min-height:84px;resize:vertical;line-height:1.45}
+.aform .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.aform .chk{display:flex;flex-wrap:wrap;gap:6px 14px;font-weight:600;font-size:14px}
+.aform .chk label{display:flex;gap:6px;align-items:center;font-weight:600}
+.aform fieldset{border:1px solid var(--aline);border-radius:8px;padding:8px 10px;margin:0}
+.aform legend{font-size:13px;font-weight:700;padding:0 4px}
+.dfoot{display:flex;gap:8px;justify-content:flex-end;align-items:center;padding:12px 16px;border-top:1px solid var(--aline)}
+.dfoot .err{margin:0 auto 0 0;font-size:14px}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#18302a;color:#fff;padding:10px 18px;border-radius:10px;font-weight:600;font-size:14px;z-index:60;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+
+@media(max-width:900px){.levels{grid-template-columns:repeat(2,minmax(0,1fr))}.crow,.quiz{grid-template-columns:minmax(0,1fr)}.tgrid{grid-template-columns:minmax(0,1fr)}.score{position:static}
+  .lgrid{grid-template-columns:minmax(0,1fr)}.lstory{min-height:auto}
+  .alay{grid-template-columns:minmax(0,1fr)}.aside{position:static;height:auto;flex-direction:row;overflow-x:auto;border-right:0;border-bottom:1px solid var(--aline)}.aside button{flex:none}.aside .sp{display:none}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.lvl{grid-template-columns:44px minmax(0,1fr);padding:10px}.lvl svg{width:44px;height:44px}.lvl b{font-size:18px}.classes button{min-width:0;flex:1 1 30%}.logo span{display:none}.top .bar{gap:8px}.who .nmx{display:none}.atop .nm{display:none}.atop .lg{display:none}.atop{gap:8px}.aform .two{grid-template-columns:1fr}.ltiles{display:none}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
-<body data-level="sd">
-<header class="top">
-  <div class="bar">
-    <button class="logo" data-go="pilih" aria-label="Kognix Belajar, pilih kelas">
-      <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="15" fill="#fff" stroke="#1d4d3e" stroke-width="3"/><path d="M17 2a15 15 0 0 0 0 30z" fill="#e84864"/><path d="M17 2v30" stroke="#1d4d3e" stroke-width="3"/></svg>
-      <span>Kognix <b>Belajar</b></span>
-    </button>
-    <nav class="nav" aria-label="Bagian halaman">
-      <button data-go="pilih">Pilih kelas</button><button data-go="materi">Materi</button><button data-go="latihan">Latihan</button><button data-go="video">Video Pembelajaran</button>
-    </nav>
-    <button class="cur" id="curBtn" data-go="pilih" aria-label="Kelas yang dipilih, ganti kelas"></button>
-  </div>
-</header>
+<body data-view="loading" data-level="sd">
 
-<main>
-<section class="hero band" id="pilih">
-  <div class="wrap">
-    <h1>Belajar sesuai kelasmu</h1>
-    <p class="lead">Pilih jenjang dan kelas. Materi, latihan, dan video di bawah hanya menampilkan isi untuk kelas itu, jadi tingkat kesulitannya selalu pas.</p>
-    <div class="picker">
-      <div class="levels" id="levels" role="tablist" aria-label="Jenjang"></div>
-      <div class="classes" id="classes" role="group" aria-label="Kelas"></div>
-    </div>
-  </div>
-</section>
+<div class="note" id="setupNote" hidden>Mode pratinjau: website belum terhubung ke Supabase, jadi isi diambil dari contoh dan perubahan tidak disimpan. Isi <code>config.js</code> untuk mengaktifkan login sungguhan.</div>
 
-<section class="cband band" style="padding-block:28px">
-  <div class="wrap crow">
-    <div>
-      <h2 id="cTitle"></h2>
-      <div class="tags" id="cTags"></div>
-    </div>
-    <div class="prog" aria-live="polite">
-      <div class="row"><span>Progres kelas ini</span><span id="pTxt">0%</span></div>
-      <div class="meter"><i id="pBar"></i></div>
-      <p class="small" style="margin-top:8px" id="pSub"></p>
-    </div>
-  </div>
-</section>
+<div class="view" id="vLoading"><div class="loading">Memuat Kognix Belajar…</div></div>
 
-<section class="band" id="materi">
-  <div class="wrap">
-    <div class="shead">
-      <div><h2>Materi</h2><p class="lead">Baca poin pentingnya, pelajari contohnya, lalu tandai jika sudah paham.</p></div>
-      <p class="small">Materi dan latihan ini contoh awal yang mudah diganti di <code>data.js</code>.</p>
-    </div>
-    <div class="tgrid" id="topics"></div>
-  </div>
-</section>
-
-<section class="band" id="latihan" style="background:var(--acc-soft)">
-  <div class="wrap">
-    <div class="shead"><div><h2>Latihan</h2><p class="lead">Pilih jawaban. Pembahasan langsung muncul, jadi kamu tahu alasannya.</p></div></div>
-    <div class="qtabs" id="qtabs" role="tablist" aria-label="Topik latihan"></div>
-    <div class="quiz">
-      <div class="qs" id="qs"></div>
-      <aside class="prog score">
-        <p class="small">Skor topik ini</p>
-        <p class="big" id="qScore">0/3</p>
-        <p class="small" id="qNote" style="margin-top:6px"></p>
-        <button class="btn line" id="qReset" style="margin-top:12px;width:100%">Ulangi latihan</button>
-      </aside>
-    </div>
-  </div>
-</section>
-
-<section class="band" id="video">
-  <div class="wrap">
-    <div class="shead">
-      <div><h2>Video Pembelajaran</h2><p class="lead">Daftar video per mata pelajaran dan topik untuk kelas ini.</p></div>
-      <button class="btn acc" id="addToggle" aria-expanded="false" aria-controls="addPanel">Tambah atau ganti video</button>
-    </div>
-
-    <div class="addp" id="addPanel" hidden>
-      <h3>Tambah video untuk <span id="addCls"></span></h3>
-      <p class="small" style="margin-top:6px">Tempel tautan YouTube atau pilih file video. Video yang ditambahkan di sini hanya tersimpan di browser ini. Agar tampil untuk semua pengunjung, salin kodenya ke <code>data.js</code> (dan unggah file videonya jika memakai file).</p>
-      <form class="form" id="addForm" autocomplete="off">
-        <label>Topik<select id="fTopik" required></select></label>
-        <label>Durasi (menit:detik)<input type="text" id="fDur" placeholder="4:30" inputmode="numeric" pattern="[0-9]{1,2}:[0-5][0-9]"></label>
-        <label class="full">Judul video<input type="text" id="fJudul" required maxlength="90"></label>
-        <label class="full">Deskripsi singkat<input type="text" id="fDesk" maxlength="200"></label>
-        <div class="full src" role="radiogroup" aria-label="Sumber video">
-          <label><input type="radio" name="src" value="yt" checked> Tautan YouTube</label>
-          <label><input type="radio" name="src" value="file"> File video (.mp4 / .webm)</label>
+<!-- ================= LOGIN ================= -->
+<div class="view" id="vLogin">
+  <div class="lgrid">
+    <section class="lstory">
+      <div style="display:flex;align-items:center;gap:10px;font:600 22px Fredoka,sans-serif"><svg width="36" height="36" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="15" fill="#fff" stroke="#fff7e8" stroke-width="3"/><path d="M17 2a15 15 0 0 0 0 30z" fill="#e84864"/><path d="M17 2v30" stroke="#1d4d3e" stroke-width="3"/></svg>Kognix Belajar</div>
+      <div>
+        <h1>Belajar seru, sesuai kelasmu</h1>
+        <p class="lead">Materi, latihan, dan video untuk PAUD/TK sampai SMA/SMK. Masuk untuk menyimpan progres belajarmu.</p>
+      </div>
+      <div class="ltiles" id="lTiles"></div>
+    </section>
+    <section class="lform">
+      <div class="lcard">
+        <h2 style="font-size:30px">Selamat datang!</h2>
+        <div class="ltabs" role="tablist" aria-label="Masuk atau daftar">
+          <button role="tab" id="tabIn" aria-selected="true">Masuk</button>
+          <button role="tab" id="tabUp" aria-selected="false">Daftar</button>
         </div>
-        <label class="full" id="ytWrap">Tautan YouTube<input type="url" id="fYt" placeholder="https://www.youtube.com/watch?v=…"></label>
-        <label class="full" id="fileWrap" hidden>File video<input type="file" id="fFile" accept="video/mp4,video/webm"></label>
-        <div class="full" style="display:flex;flex-wrap:wrap;gap:10px"><button class="btn acc" type="submit">Simpan video</button><button class="btn line" type="button" id="addCancel">Tutup</button></div>
-      </form>
-      <p class="msg" id="addMsg" aria-live="polite"></p>
-      <div id="codeWrap" hidden style="margin-top:12px">
-        <p class="small">Kode untuk ditempel di daftar <code>VIDEOS</code> pada <code>data.js</code>:</p>
-        <textarea class="code" id="code" readonly></textarea>
-        <button class="btn line" type="button" id="copy" style="margin-top:8px">Salin kode</button>
+        <form id="authForm" autocomplete="on" novalidate>
+          <label class="field" id="namaWrap" hidden>Nama lengkap<input id="aNama" autocomplete="name" maxlength="60"></label>
+          <label class="field">Email<input id="aEmail" type="email" autocomplete="email" required></label>
+          <label class="field">Kata sandi<input id="aPass" type="password" autocomplete="current-password" minlength="6" required></label>
+          <p class="err" id="aErr" aria-live="polite"></p>
+          <button class="btn pri" type="submit" id="aBtn" style="width:100%">Masuk</button>
+          <p class="small" id="aHint" style="margin-top:12px">Belum punya akun? Pilih <b>Daftar</b>. Akun baru otomatis menjadi akun siswa; akun Admin diatur oleh pengelola.</p>
+        </form>
+        <div class="demo" id="demoBox" hidden>
+          <p class="small"><b>Pratinjau tanpa server.</b> Lihat tampilan tiap peran tanpa login sungguhan:</p>
+          <button class="btn line" id="demoSiswa">Coba sebagai siswa</button>
+          <button class="btn line" id="demoAdmin">Coba sebagai admin</button>
+        </div>
       </div>
+    </section>
+  </div>
+</div>
+
+<!-- ================= SISWA ================= -->
+<div class="view" id="vSiswa">
+  <div class="prevbar" id="adminPrev" hidden>Anda melihat tampilan siswa sebagai Admin. <button class="btn" id="backAdmin">Kembali ke dashboard</button></div>
+  <header class="top">
+    <div class="bar">
+      <button class="logo" data-go="pilih" aria-label="Kognix Belajar, pilih kelas">
+        <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="15" fill="#fff" stroke="#1d4d3e" stroke-width="3"/><path d="M17 2a15 15 0 0 0 0 30z" fill="#e84864"/><path d="M17 2v30" stroke="#1d4d3e" stroke-width="3"/></svg>
+        <span>Kognix <b>Belajar</b></span>
+      </button>
+      <nav class="nav" aria-label="Menu belajar">
+        <button data-go="pilih">Kelas</button><button data-go="materi">Materi</button><button data-go="latihan">Latihan</button><button data-go="video">Video</button><button data-go="progres">Progres</button>
+      </nav>
+      <button class="cur" id="curBtn" data-go="pilih" aria-label="Kelas yang dipilih, ganti kelas"></button>
+      <div class="who"><span class="avatar" id="sAvatar" aria-hidden="true"></span><span class="nmx small" id="sNama"></span><button class="btn line" data-logout>Keluar</button></div>
     </div>
-
-    <div class="filters" id="vFilter" role="group" aria-label="Saring mata pelajaran" style="margin-bottom:22px"></div>
-    <div id="vList"></div>
-  </div>
-</section>
-</main>
-
-<footer>
-  <div class="wrap">
-    <span>Kognix Belajar · PAUD/TK, SD, SMP, SMA/SMK</span>
-    <button class="btn" id="reset">Atur ulang progres kelas ini</button>
-  </div>
-</footer>
-
-<script src="data.js"></script>
-<script>
-{
-const D = window.KOGNIX || {JENJANG: [], TOPIK: [], VIDEOS: []};
-const $ = id => document.getElementById(id);
-const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
-const KEY = 'kognix-belajar-v2';
-let S = {last: '', prog: {}, videos: []};
-try { const s = JSON.parse(localStorage.getItem(KEY)); if (s) S = Object.assign(S, s); } catch (e) {}
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
-const blobs = {};
-
-const LEVEL_ART = {
-  paud: '<rect x="6" y="34" width="24" height="24" rx="4" fill="#f59e0b"/><rect x="34" y="34" width="24" height="24" rx="4" fill="#e84864"/><rect x="20" y="8" width="24" height="24" rx="4" fill="#1c86c8"/><text x="32" y="26" text-anchor="middle" font-family="Fredoka" font-weight="600" font-size="15" fill="#fff">A</text><text x="18" y="52" text-anchor="middle" font-family="Fredoka" font-weight="600" font-size="15" fill="#fff">1</text><text x="46" y="52" text-anchor="middle" font-family="Fredoka" font-weight="600" font-size="15" fill="#fff">B</text>',
-  sd: '<g transform="rotate(-40 32 32)"><rect x="12" y="25" width="34" height="14" rx="2" fill="#f4c440"/><rect x="12" y="25" width="34" height="5" fill="#ffd96b"/><rect x="6" y="25" width="8" height="14" rx="2" fill="#e84864"/><path d="M46 25l12 7-12 7z" fill="#f6d7a8"/><path d="M54 29.7l4 2.3-4 2.3z" fill="#18302a"/></g>',
-  smp: '<path d="M25 8h14v4h-2v14l13 22a5 5 0 0 1-4.3 7.5H18.3A5 5 0 0 1 14 48l13-22V12h-2z" fill="#fff" stroke="#18302a" stroke-width="3" stroke-linejoin="round"/><path d="M19.5 40h25l5 8.5a3 3 0 0 1-2.6 4.5H17.1a3 3 0 0 1-2.6-4.5z" fill="#1c86c8"/><circle cx="28" cy="45" r="2.5" fill="#fff"/><circle cx="36" cy="48" r="1.8" fill="#fff"/>',
-  sma: '<ellipse cx="32" cy="32" rx="26" ry="10" fill="none" stroke="#6d5bd0" stroke-width="3"/><ellipse cx="32" cy="32" rx="26" ry="10" fill="none" stroke="#6d5bd0" stroke-width="3" transform="rotate(60 32 32)"/><ellipse cx="32" cy="32" rx="26" ry="10" fill="none" stroke="#6d5bd0" stroke-width="3" transform="rotate(-60 32 32)"/><circle cx="32" cy="32" r="6" fill="#e84864"/>'};
-const LEVEL_COLOR = {paud: '#f59e0b', sd: '#e84864', smp: '#1c86c8', sma: '#6d5bd0'};
-
-const allClasses = D.JENJANG.flatMap(j => j.kelas.map(k => ({...k, lvl: j})));
-const findClass = id => allClasses.find(c => c.id === id);
-let cls = findClass(location.hash.slice(1)) || findClass(S.last) || findClass('sd-5') || allClasses[0];
-let lvlView = cls.lvl.id, quizTopic = null, vFilter = 'Semua';
-
-function setHash(id) { if (location.hash.slice(1) === id) return; try { history.replaceState(null, '', '#' + id); } catch (e) { location.hash = id; } }
-const fullName = c => c.lvl.id === 'paud' ? 'PAUD/TK' : c.lvl.nama + ' · ' + c.label;
-const P = () => (S.prog[cls.id] ||= {read: {}, quiz: {}});
-const topicsOf = id => D.TOPIK.filter(t => t.kelas === id);
-
-/* ---------- picker ---------- */
-function renderPicker() {
-  $('levels').innerHTML = D.JENJANG.map(j => `<button class="lvl" role="tab" style="--c:${LEVEL_COLOR[j.id]}" aria-selected="${j.id === lvlView}" data-l="${j.id}"><svg viewBox="0 0 64 64" aria-hidden="true">${LEVEL_ART[j.id] || ''}</svg><div><b>${esc(j.nama)}</b><span>${esc(j.usia)}</span></div></button>`).join('');
-  const j = D.JENJANG.find(x => x.id === lvlView);
-  $('classes').innerHTML = `<span class="lab">${j.kelas.length > 1 ? 'Pilih kelas:' : 'Kelas:'}</span>` + j.kelas.map(k => `<button type="button" data-c="${k.id}" aria-pressed="${k.id === cls.id}">${esc(k.label)}</button>`).join('');
-}
-$('levels').addEventListener('click', e => {
-  const b = e.target.closest('[data-l]'); if (!b) return;
-  lvlView = b.dataset.l;
-  const j = D.JENJANG.find(x => x.id === lvlView);
-  if (j.kelas.length === 1) choose(j.kelas[0].id); else { renderPicker(); $('classes').querySelector('button').focus(); }
-});
-$('classes').addEventListener('click', e => { const b = e.target.closest('[data-c]'); if (b) { choose(b.dataset.c); document.getElementById('materi').scrollIntoView(); } });
-
-function choose(id) {
-  const c = findClass(id); if (!c) return;
-  cls = c; lvlView = c.lvl.id; quizTopic = null; vFilter = 'Semua'; S.last = id; save();
-  setHash(id);
-  renderAll();
-}
-window.addEventListener('hashchange', () => { const c = findClass(location.hash.slice(1)); if (c && c.id !== cls.id) choose(c.id); });
-
-/* ---------- class band + progress ---------- */
-function renderBand() {
-  document.body.dataset.level = cls.lvl.id;
-  const ts = topicsOf(cls.id), maps = [...new Set(ts.map(t => t.mapel))];
-  $('cTitle').textContent = fullName(cls);
-  $('curBtn').textContent = fullName(cls);
-  const nv = videosOf().filter(v => !v.ph).length;
-  $('cTags').innerHTML = maps.map(m => `<span class="tag">${esc(m)}</span>`).join('') + `<span class="tag">${ts.length} topik</span><span class="tag">${ts.reduce((a, t) => a + t.latihan.length, 0)} soal</span><span class="tag">${nv} video</span>`;
-  renderProg();
-}
-function renderProg() {
-  const ts = topicsOf(cls.id), p = P();
-  const read = ts.filter(t => p.read[t.id]).length;
-  const done = ts.filter(t => Object.keys(p.quiz[t.id] || {}).length >= t.latihan.length).length;
-  const pct = ts.length ? Math.round((read + done) / (ts.length * 2) * 100) : 0;
-  $('pTxt').textContent = pct + '%'; $('pBar').style.width = pct + '%';
-  $('pSub').textContent = `${read}/${ts.length} materi dipahami · ${done}/${ts.length} latihan selesai`;
-}
-
-/* ---------- materi ---------- */
-const dots = n => `<div class="dots" role="img" aria-label="${n} titik">${'<i></i>'.repeat(n)}</div>`;
-function renderTopics() {
-  const p = P();
-  $('topics').innerHTML = topicsOf(cls.id).map((t, i) => `
-    <article class="card" style="animation-delay:${i * 60}ms">
-      <span class="mp">${esc(t.mapel)}</span>
-      <h3>${esc(t.judul)}</h3>
-      <p class="small" style="font-size:16px">${esc(t.ringkas)}</p>
-      <ul>${t.poin.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
-      ${t.alat === 'pecahan' ? '<div class="ftool" data-tool="pecahan"></div>' : ''}
-      <div class="ex"><b>Contoh:</b> ${esc(t.contoh.soal)}${t.contoh.titik ? dots(t.contoh.titik) : ''}<ol>${t.contoh.langkah.map(x => `<li>${esc(x)}</li>`).join('')}</ol></div>
-      ${t.gambar ? `<img src="${esc(t.gambar)}" alt="Ilustrasi Kognix untuk ${esc(t.judul)}" loading="lazy" width="1280" height="720" style="border-radius:16px;border:1px solid var(--line)">` : ''}
-      <div class="act">
-        <button class="btn ${p.read[t.id] ? 'line' : 'acc'}" data-read="${t.id}" aria-pressed="${!!p.read[t.id]}">${p.read[t.id] ? 'Sudah dipahami ✓' : 'Tandai sudah paham'}</button>
-        <button class="btn line" data-quiz="${t.id}">Latihan topik ini</button>
-        <button class="btn line" data-vid="${esc(t.mapel)}">Video</button>
+  </header>
+  <main>
+    <section class="hero band" id="pilih">
+      <div class="wrap">
+        <h1 id="hello">Halo! Mau belajar apa hari ini?</h1>
+        <p class="lead">Pilih jenjang dan kelas. Materi, latihan, dan video di bawah hanya menampilkan isi untuk kelas itu.</p>
+        <div class="picker">
+          <div class="levels" id="levels" role="tablist" aria-label="Jenjang"></div>
+          <div class="classes" id="classes" role="group" aria-label="Kelas"></div>
+        </div>
       </div>
-    </article>`).join('') || '<p>Belum ada materi untuk kelas ini.</p>';
-  document.querySelectorAll('[data-tool=pecahan]').forEach(fractionTool);
-}
-$('topics').addEventListener('click', e => {
-  const r = e.target.closest('[data-read]'), q = e.target.closest('[data-quiz]'), v = e.target.closest('[data-vid]');
-  if (r) { const p = P(); p.read[r.dataset.read] = !p.read[r.dataset.read]; save(); renderTopics(); renderProg(); $('topics').querySelector(`[data-read="${r.dataset.read}"]`).focus(); }
-  if (q) { quizTopic = q.dataset.quiz; renderQuiz(); $('latihan').scrollIntoView(); }
-  if (v) { vFilter = v.dataset.vid; renderVideos(); $('video').scrollIntoView(); }
-});
+    </section>
+    <section class="cband band" style="padding-block:28px">
+      <div class="wrap crow">
+        <div><h2 id="cTitle"></h2><div class="tags" id="cTags"></div></div>
+        <div class="prog" aria-live="polite">
+          <div class="row"><span>Progres kelas ini</span><span id="pTxt">0%</span></div>
+          <div class="meter"><i id="pBar"></i></div>
+          <p class="small" style="margin-top:8px" id="pSub"></p>
+        </div>
+      </div>
+    </section>
+    <section class="band" id="materi">
+      <div class="wrap">
+        <div class="shead"><div><h2>Materi</h2><p class="lead">Baca poin pentingnya, pelajari contohnya, lalu tandai jika sudah paham.</p></div></div>
+        <div class="tgrid" id="topics"></div>
+      </div>
+    </section>
+    <section class="band" id="latihan" style="background:var(--acc-soft)">
+      <div class="wrap">
+        <div class="shead"><div><h2>Latihan</h2><p class="lead">Pilih jawaban. Pembahasan langsung muncul, jadi kamu tahu alasannya.</p></div></div>
+        <div class="qtabs" id="qtabs" role="tablist" aria-label="Topik latihan"></div>
+        <div class="quiz">
+          <div class="qs" id="qs"></div>
+          <aside class="prog score">
+            <p class="small">Skor topik ini</p>
+            <p class="big" id="qScore">0/0</p>
+            <p class="small" id="qNote" style="margin-top:6px"></p>
+            <button class="btn line" id="qReset" style="margin-top:12px;width:100%">Ulangi latihan</button>
+          </aside>
+        </div>
+      </div>
+    </section>
+    <section class="band" id="video">
+      <div class="wrap">
+        <div class="shead"><div><h2>Video Pembelajaran</h2><p class="lead">Video per mata pelajaran dan topik untuk kelas ini.</p></div></div>
+        <div class="filters" id="vFilter" role="group" aria-label="Saring mata pelajaran" style="margin-bottom:22px"></div>
+        <div id="vList"></div>
+      </div>
+    </section>
+    <section class="band" id="progres" style="background:var(--acc-soft)">
+      <div class="wrap">
+        <div class="shead"><div><h2>Progres belajarku</h2><p class="lead">Semua kelas yang sudah kamu mulai. Tersimpan di akunmu.</p></div></div>
+        <div class="pgrid" id="pAll"></div>
+      </div>
+    </section>
+  </main>
+  <footer class="sfoot"><div class="wrap"><span>Kognix Belajar · PAUD/TK, SD, SMP, SMA/SMK</span><button class="btn" id="reset">Atur ulang progres kelas ini</button></div></footer>
+</div>
 
-function disc(n, k) {
-  if (n === 1) return `<circle r="96" fill="${k ? '#e84864' : '#fff'}" stroke="#1d4d3e" stroke-width="5"/>`;
-  let s = '';
-  for (let i = 0; i < n; i++) {
-    const a0 = -Math.PI / 2 + i * 2 * Math.PI / n, a1 = a0 + 2 * Math.PI / n, r = 96;
-    s += `<path d="M0 0L${(r * Math.cos(a0)).toFixed(1)} ${(r * Math.sin(a0)).toFixed(1)}A96 96 0 0 1 ${(r * Math.cos(a1)).toFixed(1)} ${(r * Math.sin(a1)).toFixed(1)}Z" fill="${i < k ? '#e84864' : '#fff'}" stroke="#1d4d3e" stroke-width="${n > 16 ? 2.5 : 4}"/>`;
-  }
-  return s + '<circle r="96" fill="none" stroke="#1d4d3e" stroke-width="5"/>';
-}
-const fr = (a, b) => `<span class="fr"><span>${a}</span><span>${b}</span></span>`;
-function fractionTool(el) {
-  const bases = [[1, 2], [1, 3], [2, 3], [3, 4]]; let base = [1, 2];
-  el.innerHTML = `<b>Coba sendiri</b><div class="discs"><div><svg viewBox="-104 -104 208 208" class="dA" role="img"></svg><div class="flab dl"></div></div><span class="eq">=</span><div><svg viewBox="-104 -104 208 208" class="dB" role="img"></svg><div class="flab dr"></div></div></div>
-    <div class="frow">${bases.map((b, i) => `<button type="button" class="btn line" data-b="${i}" aria-pressed="${i === 0}">${b[0]}/${b[1]}</button>`).join('')}</div>
-    <div class="frow"><label for="kx" style="font-weight:700">Kalikan dengan <span class="kv">×4</span></label><input type="range" id="kx" min="1" max="6" value="4"></div>`;
-  const draw = () => {
-    const k = +el.querySelector('input').value, [a, b] = base;
-    el.querySelector('.dA').innerHTML = disc(b, a); el.querySelector('.dA').setAttribute('aria-label', `${a} per ${b}`);
-    el.querySelector('.dB').innerHTML = disc(b * k, a * k); el.querySelector('.dB').setAttribute('aria-label', `${a * k} per ${b * k}`);
-    el.querySelector('.dl').innerHTML = fr(a, b); el.querySelector('.dr').innerHTML = fr(a * k, b * k);
-    el.querySelector('.kv').textContent = '×' + k;
-    el.querySelectorAll('[data-b]').forEach(x => x.setAttribute('aria-pressed', bases[x.dataset.b].join() === base.join()));
-  };
-  el.addEventListener('click', e => { const x = e.target.closest('[data-b]'); if (x) { base = bases[x.dataset.b]; draw(); } });
-  el.querySelector('input').addEventListener('input', draw); draw();
-}
+<!-- ================= ADMIN ================= -->
+<div class="view" id="vAdmin">
+  <header class="atop">
+    <span class="logo">Kognix <b>Admin</b></span>
+    <span class="sp"></span>
+    <span class="nm" id="adNama"></span>
+    <button class="btn" id="toSiswa"><span class="lg">Lihat&nbsp;</span>tampilan siswa</button>
+    <button class="btn" data-logout>Keluar</button>
+  </header>
+  <div class="alay">
+    <nav class="aside" aria-label="Menu admin">
+      <button data-tab="ringkasan" aria-current="page">Ringkasan</button>
+      <button data-tab="materi">Materi <span id="nT">0</span></button>
+      <button data-tab="latihan">Latihan <span id="nQ">0</span></button>
+      <button data-tab="video">Video <span id="nV">0</span></button>
+    </nav>
+    <main class="amain">
+      <div class="ahead"><h1 id="aTitle">Ringkasan</h1><div id="aActs"></div></div>
+      <div class="afil" id="aFil" hidden>
+        <label>Jenjang<select id="fJ"></select></label>
+        <label>Kelas<select id="fK"></select></label>
+        <label>Mata pelajaran<select id="fM"></select></label>
+        <label id="fTWrap">Topik<select id="fT"></select></label>
+        <label>Cari<input type="search" id="fS" placeholder="Judul atau isi…"></label>
+      </div>
+      <div id="aBody"></div>
+    </main>
+  </div>
+  <aside class="drawer" id="drawer" hidden aria-labelledby="dTitle">
+    <header><h2 id="dTitle">Tambah</h2><button class="abtn" id="dClose" aria-label="Tutup">Tutup</button></header>
+    <form class="aform" id="dForm" novalidate></form>
+    <div class="dfoot"><p class="err" id="dErr" aria-live="polite"></p><button class="abtn" type="button" id="dCancel">Batal</button><button class="abtn pri" type="submit" form="dForm" id="dSave">Simpan</button></div>
+  </aside>
+</div>
 
-/* ---------- latihan ---------- */
-function renderQuiz() {
-  const ts = topicsOf(cls.id); if (!ts.length) { $('qtabs').innerHTML = ''; $('qs').innerHTML = '<p>Belum ada latihan.</p>'; return; }
-  if (!ts.find(t => t.id === quizTopic)) quizTopic = ts[0].id;
-  const t = ts.find(x => x.id === quizTopic), ans = P().quiz[t.id] || {};
-  $('qtabs').innerHTML = ts.map(x => `<button role="tab" aria-selected="${x.id === t.id}" data-t="${x.id}">${esc(x.mapel)}: ${esc(x.judul)}</button>`).join('');
-  $('qs').innerHTML = t.latihan.map((q, i) => {
-    const a = ans[i], done = a !== undefined;
-    return `<div class="q"><p class="t">${i + 1}. ${esc(q.q)}</p>${q.titik ? dots(q.titik) : ''}
-      <div class="opts" role="group" aria-label="Pilihan jawaban soal ${i + 1}">${q.opsi.map((o, j) => `<button type="button" data-q="${i}" data-o="${j}" ${done ? 'disabled' : ''} class="${done && j === q.jawab ? 'right' : done && j === a ? 'wrong' : ''}">${esc(o)}</button>`).join('')}</div>
-      ${done ? `<p class="fb ${a === q.jawab ? 'ok' : 'no'}">${a === q.jawab ? 'Benar! ' : 'Belum tepat. Jawabannya ' + esc(q.opsi[q.jawab]) + '. '}${esc(q.bahas)}</p>` : ''}</div>`;
-  }).join('');
-  const right = t.latihan.filter((q, i) => ans[i] === q.jawab).length, n = Object.keys(ans).length;
-  $('qScore').textContent = `${right}/${t.latihan.length}`;
-  $('qNote').textContent = n < t.latihan.length ? `${t.latihan.length - n} soal lagi.` : right === t.latihan.length ? 'Sempurna! Coba topik lain.' : 'Selesai. Ulangi untuk mendapat skor penuh.';
-}
-$('qtabs').addEventListener('click', e => { const b = e.target.closest('[data-t]'); if (b) { quizTopic = b.dataset.t; renderQuiz(); } });
-$('qs').addEventListener('click', e => {
-  const b = e.target.closest('[data-o]'); if (!b || b.disabled) return;
-  const p = P(); (p.quiz[quizTopic] ||= {})[b.dataset.q] = +b.dataset.o; save(); renderQuiz(); renderProg();
-  const nb = $('qs').querySelectorAll('.q')[b.dataset.q]; nb && nb.querySelector('.fb') && nb.querySelector('.fb').setAttribute('tabindex', '-1');
-});
-$('qReset').addEventListener('click', () => { delete P().quiz[quizTopic]; save(); renderQuiz(); renderProg(); });
+<div class="toast" id="toast" role="status" hidden></div>
 
-/* ---------- video ---------- */
-const ytId = u => {
-  try { const x = new URL(u.trim()); let id = null;
-    if (/(^|\.)youtu\.be$/.test(x.hostname)) id = x.pathname.split('/')[1];
-    else if (/(^|\.)youtube(-nocookie)?\.com$/.test(x.hostname)) { id = x.searchParams.get('v'); if (!id) { const m = x.pathname.match(/\/(embed|shorts|live)\/([\w-]+)/); id = m && m[2]; } }
-    return id && /^[\w-]{6,20}$/.test(id) ? id : null; } catch (e) { return null; }
-};
-function videosOf() {
-  const ts = topicsOf(cls.id);
-  const list = [...D.VIDEOS.map(v => ({...v, src: 'data'})), ...S.videos.map(v => ({...v, src: 'lokal'}))]
-    .filter(v => (v.kelas || []).includes(cls.id));
-  ts.forEach(t => { if (!list.some(v => v.topik === t.id)) list.push({ph: true, topik: t.id, mapel: t.mapel, judul: t.judul, deskripsi: 'Video untuk topik ini belum tersedia.', kelas: [cls.id]}); });
-  return list;
-}
-function player(v) {
-  if (v.ph) return `<div class="ph"><div><b>Video belum tersedia</b><p class="small" style="margin:6px 0 10px">Tambahkan tautan YouTube atau file video.</p><button class="btn acc" data-add="${esc(v.topik)}">Tambahkan video</button></div></div>`;
-  const file = v.blob ? blobs[v.blob] : v.file;
-  if (file) return `<video controls preload="none" playsinline ${v.poster ? `poster="${esc(v.poster)}"` : ''}><source src="${esc(file)}">${v.subtitle ? `<track kind="subtitles" src="${esc(v.subtitle)}" srclang="id" label="Indonesia">` : ''}</video>`;
-  const id = v.youtube && ytId(v.youtube);
-  if (id) return `<button class="facade" data-yt="${id}" aria-label="Putar video: ${esc(v.judul)}" style="background-image:url('https://i.ytimg.com/vi/${id}/hqdefault.jpg')"><span><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="#fff"/></svg></span></button>`;
-  return `<div class="ph"><div><b>File video tidak tersedia</b><p class="small">Pilih ulang file atau gunakan tautan YouTube.</p></div></div>`;
-}
-function renderVideos() {
-  const vs = videosOf(), maps = [...new Set(vs.map(v => v.mapel))];
-  if (vFilter !== 'Semua' && !maps.includes(vFilter)) vFilter = 'Semua';
-  $('vFilter').innerHTML = ['Semua', ...maps].map(m => `<button class="btn line" aria-pressed="${m === vFilter}" data-f="${esc(m)}">${esc(m)}</button>`).join('');
-  const shown = maps.filter(m => vFilter === 'Semua' || m === vFilter).flatMap(m => vs.filter(v => v.mapel === m));
-  $('vList').innerHTML = `<div class="vgrid">${shown.map((v, i) => {
-    const t = D.TOPIK.find(x => x.id === v.topik), other = t && t.kelas !== cls.id ? findClass(t.kelas) : null;
-    return `<article class="vcard" style="animation-delay:${i * 60}ms"><div class="player">${player(v)}</div><div class="vbody">
-      <span class="tp">${esc(v.mapel)} · ${esc(t ? t.judul : v.topik)}${other ? ` · pengulangan materi ${esc(other.label.toLowerCase())}` : ''}</span>
-      <h3 style="font-size:19px">${esc(v.judul)}</h3><p class="small">${esc(v.deskripsi)}</p>
-      <div class="meta"><span class="tag">Durasi ${v.durasi ? esc(v.durasi) : 'belum ada'}</span>${v.ph ? '<span class="tag">Placeholder</span>' : `<span class="tag">${v.youtube && !v.file && !v.blob ? 'YouTube' : 'File video'}</span>`}${v.src === 'lokal' ? `<span class="tag">Hanya di browser ini</span><button class="btn line" style="min-height:32px;padding:2px 12px;font-size:13px" data-del="${esc(v.id)}">Hapus</button>` : ''}</div>
-    </div></article>`; }).join('')}</div>`;
-}
-$('vFilter').addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (b) { vFilter = b.dataset.f; renderVideos(); } });
-$('vList').addEventListener('click', e => {
-  const y = e.target.closest('[data-yt]'), a = e.target.closest('[data-add]'), d = e.target.closest('[data-del]');
-  if (y) { const f = document.createElement('iframe'); f.src = `https://www.youtube-nocookie.com/embed/${y.dataset.yt}?autoplay=1&rel=0`; f.title = y.getAttribute('aria-label'); f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; f.allowFullscreen = true; y.replaceWith(f); }
-  if (a) openAdd(a.dataset.add);
-  if (d) { S.videos = S.videos.filter(v => v.id !== d.dataset.del); save(); renderVideos(); renderBand(); }
-});
-
-/* ---------- add / replace video ---------- */
-const srcVal = () => document.querySelector('input[name=src]:checked').value;
-function openAdd(topik) {
-  $('addPanel').hidden = false; $('addToggle').setAttribute('aria-expanded', 'true');
-  $('addCls').textContent = fullName(cls);
-  $('fTopik').innerHTML = topicsOf(cls.id).map(t => `<option value="${t.id}">${esc(t.mapel)}: ${esc(t.judul)}</option>`).join('');
-  if (topik) $('fTopik').value = topik;
-  if (!$('fJudul').value) $('fJudul').value = (topicsOf(cls.id).find(t => t.id === $('fTopik').value) || {}).judul || '';
-  $('addMsg').textContent = ''; $('codeWrap').hidden = true;
-  $('addPanel').scrollIntoView({block: 'start'}); $('fJudul').focus({preventScroll: true});
-}
-const closeAdd = () => { $('addPanel').hidden = true; $('addToggle').setAttribute('aria-expanded', 'false'); $('addForm').reset(); syncSrc(); };
-$('addToggle').addEventListener('click', () => $('addPanel').hidden ? openAdd() : closeAdd());
-$('addCancel').addEventListener('click', closeAdd);
-const syncSrc = () => { $('ytWrap').hidden = srcVal() !== 'yt'; $('fileWrap').hidden = srcVal() !== 'file'; };
-document.querySelectorAll('input[name=src]').forEach(r => r.addEventListener('change', syncSrc));
-$('fTopik').addEventListener('change', () => { $('fJudul').value = (topicsOf(cls.id).find(t => t.id === $('fTopik').value) || {}).judul || ''; });
-$('addForm').addEventListener('submit', e => {
-  e.preventDefault();
-  const t = D.TOPIK.find(x => x.id === $('fTopik').value), msg = $('addMsg');
-  const v = {id: 'v' + Date.now(), topik: t.id, kelas: [cls.id], mapel: t.mapel, judul: $('fJudul').value.trim() || t.judul, deskripsi: $('fDesk').value.trim(), durasi: $('fDur').value.trim(), youtube: ''};
-  let fileName = '';
-  if (srcVal() === 'yt') {
-    if (!ytId($('fYt').value)) { msg.style.color = 'var(--bad)'; msg.textContent = 'Tautan YouTube belum dikenali. Contoh: https://www.youtube.com/watch?v=… atau https://youtu.be/…'; $('fYt').focus(); return; }
-    v.youtube = $('fYt').value.trim(); S.videos.push(v); save();
-  } else {
-    const f = $('fFile').files[0];
-    if (!f) { msg.style.color = 'var(--bad)'; msg.textContent = 'Pilih file video dulu.'; return; }
-    fileName = f.name; v.blob = v.id; blobs[v.id] = URL.createObjectURL(f); S.videos.push(v);
-    try { localStorage.setItem(KEY, JSON.stringify({...S, videos: S.videos.filter(x => !x.blob)})); } catch (e2) {}
-  }
-  msg.style.color = 'var(--ok)';
-  msg.textContent = fileName ? 'Video ditambahkan untuk sesi ini. File lokal hilang saat halaman ditutup; unggah filenya ke folder website dan tempel kode di bawah ke data.js.' : 'Video ditambahkan dan tersimpan di browser ini.';
-  const q = s => "'" + String(s).replace(/\\/g, '\\\\').replace(/'/g, "\\'") + "'";
-  $('code').value = `{ topik: ${q(v.topik)}, kelas: [${q(cls.id)}], mapel: ${q(v.mapel)},\n  judul: ${q(v.judul)},\n  deskripsi: ${q(v.deskripsi)},\n  durasi: ${q(v.durasi)},\n  ${fileName ? `file: ${q(fileName)}, youtube: ''` : `youtube: ${q(v.youtube)}`} },`;
-  $('codeWrap').hidden = false;
-  renderVideos(); renderBand();
-});
-$('copy').addEventListener('click', () => {
-  const done = () => { $('copy').textContent = 'Tersalin ✓'; setTimeout(() => $('copy').textContent = 'Salin kode', 1800); };
-  if (navigator.clipboard) navigator.clipboard.writeText($('code').value).then(done, () => { $('code').select(); $('copy').textContent = 'Tekan Ctrl+C untuk menyalin'; });
-  else { $('code').select(); $('copy').textContent = 'Tekan Ctrl+C untuk menyalin'; }
-});
-
-/* ---------- nav, reset, start ---------- */
-document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => $(b.dataset.go).scrollIntoView()));
-let armed = false;
-$('reset').addEventListener('click', () => {
-  if (!armed) { armed = true; $('reset').textContent = 'Tekan lagi untuk mengatur ulang'; setTimeout(() => { armed = false; $('reset').textContent = 'Atur ulang progres kelas ini'; }, 3000); return; }
-  armed = false; delete S.prog[cls.id]; save(); $('reset').textContent = 'Atur ulang progres kelas ini'; renderAll();
-});
-function renderAll() { renderPicker(); renderBand(); renderTopics(); renderQuiz(); renderVideos(); if (!$('addPanel').hidden) closeAdd(); }
-S.videos = S.videos.filter(v => !v.blob);
-setHash(cls.id);
-renderAll();
-}
-</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.1/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
+<script src="data.js"></script>
+<script src="app.js"></script>
 </body>
 </html>

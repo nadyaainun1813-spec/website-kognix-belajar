@@ -264,10 +264,5 @@ window.KOGNIX = {
     { topik: 'sd4-zat', kelas: ['sd-4'], mapel: 'IPAS', judul: 'Wujud Zat', deskripsi: '…', durasi: '4:30',
       youtube: 'https://www.youtube.com/watch?v=XXXXXXXXXXX' },
     */
-     { topik: 'tk-angka', kelas: ['tk'], mapel: 'Matematika Awal',
-  judul: 'Mengenal angka 1 sampai 10',
-  deskripsi: '',
-  durasi: '',
-  file: 'kognix-ep01-pecahan-senilai.mp4', youtube: '' },
   ],
 };
