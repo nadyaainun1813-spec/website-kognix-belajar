@@ -886,3 +886,6 @@ insert into public.bank_kunci (soal_id, kunci, pembahasan) select id, 2, 'Abraha
 -- update public.profiles set role = 'admin'
 --   where id = (select id from auth.users where email = 'email-anda@contoh.com');
 -- =====================================================================
+alter table public.pertemuan add column if not exists rumus text not null default '';
+alter table public.pertemuan add column if not exists teori text not null default '';
+alter table public.videos add column if not exists transkrip text not null default '';

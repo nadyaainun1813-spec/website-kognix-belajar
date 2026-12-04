@@ -143,6 +143,9 @@ const STORY = `<section class="astory">
   <span class="brand"><img src="kognix-maskot-96.png" width="48" height="48" alt="">Kognix <b>Belajar</b></span>
   <div><h1>Kuliah lebih terarah, satu semester satu peta</h1><p class="lead">Materi tiap pertemuan, video pembelajaran, latihan bisa dijawab lewat kamera, target belajar, dan laporan pencapaian per semester.</p></div><img class="mascot" src="kognix-maskot-512.webp" width="512" height="512" alt="Maskot Kognix membaca buku">
   <div class="feat">
+    <div><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect x="3" y="5" width="22" height="18" rx="4" fill="#fff" opacity=".9"/><path d="M12 10l6 4-6 4z" fill="#fbbf24"/></svg>Video di atas, materi per pertemuan di bawahnya</div>
+    <div><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><g fill="#fff">${Array.from({length: 8}, (_, i) => `<rect x="${3 + (i % 4) * 6}" y="${7 + Math.floor(i / 4) * 8}" width="4.5" height="6" rx="1.5" opacity="${i < 5 ? 1 : .45}"/>`).join('')}</g></svg>16 pertemuan per mata kuliah, progresnya tercatat</div>
+    <div><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><path d="M8 3h9l5 5v17H8z" fill="#fff"/><path d="M11 14h8M11 18h8M11 10h4" stroke="#a4161a" stroke-width="2" stroke-linecap="round"/></svg>Unduh laporan pencapaian semester (PDF)</div>
   </div></section>`;
 function renderAuth(msg) {
   const isUp = authMode === 'daftar';
@@ -353,6 +356,77 @@ function playerHTML(v) {
   if (id) return `<button class="facade" data-yt="${id}" aria-label="Putar video: ${esc(v.judul)}" style="background-image:url('https://i.ytimg.com/vi/${id}/hqdefault.jpg')"><span><svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="#fff"/></svg></span></button>`;
   return `<div class="vph"><div><b>Tautan video tidak valid</b></div></div>`;
 }
+function notesPanel(lesson, video) {
+  const {formulas, theory} = KognixNotes.material(lesson);
+  const list = (items, fallback) => items.length ? `<ul>${items.map(item => `<li>${esc(item)}</li>`).join('')}</ul>` : `<p class="muted small">${fallback}</p>`;
+  return `<section aria-labelledby="studySummary" style="margin-top:20px"><h3 id="studySummary">Rumus &amp; teori</h3>
+    <h4 style="margin-top:10px">Rumus</h4>${list(formulas, 'Belum ada rumus tertulis untuk pertemuan ini.')}
+    <h4 style="margin-top:10px">Teori</h4>${list(theory, 'Belum ada teori yang ditambahkan untuk pertemuan ini.')}
+    </section>
+    ${video ? `<section aria-labelledby="notesTitle" style="margin-top:24px">
+      <h3 id="notesTitle">Catatan dari video</h3>
+      <p class="small muted">${esc(video.judul)} · Rangkuman dibuat di browser dari transkrip.</p>
+      <label class="field">Transkrip video<textarea id="studyTranscript" maxlength="80000" rows="5" placeholder="Tempel transkrip video di sini.">${esc(video.transkrip || '')}</textarea></label>
+      <label class="field">Atau masukkan file subtitle<input type="file" id="studySubtitle" accept=".txt,.srt,.vtt"></label>
+      <button type="button" id="studyGenerate" class="btn pri sm">Buat catatan</button>
+      <p id="studyNotice" class="small muted" role="status"></p>
+      <div id="studyOutput" hidden>
+        <label class="field">Catatan buku <span class="hint">Bisa diedit sebelum disalin atau diunduh.</span><textarea id="studyDraft" rows="10" maxlength="80000"></textarea></label>
+        <div class="shot"><button type="button" id="studyCopy" class="btn line sm">Salin</button>
+        <button type="button" id="studyDownload" class="btn line sm">Unduh TXT</button></div>
+      </div>
+    </section>` : ''}`;
+}
+
+function bindNotes(lesson, video) {
+  if (!video) return;
+  const source = $('studyTranscript'), draft = $('studyDraft'), output = $('studyOutput'), notice = $('studyNotice');
+  const key = `kognix-notes:${ME.id}:${lesson.id}:${video.id}`;
+  const save = () => {
+    try { localStorage.setItem(key, draft.value); }
+    catch { notice.textContent = 'Penyimpanan browser penuh. Salin atau unduh catatanmu.'; }
+  };
+  try {
+    const saved = localStorage.getItem(key);
+    if (saved) { draft.value = saved; output.hidden = false; }
+  } catch { /* Catatan tetap bisa dibuat tanpa menyimpan otomatis. */ }
+  draft.addEventListener('input', save);
+  $('studySubtitle').addEventListener('change', async event => {
+    const file = event.target.files[0];
+    if (!file) return;
+    if (file.size > 320000) { notice.textContent = 'File terlalu besar. Gunakan subtitle untuk satu video.'; return; }
+    try {
+      const content = await file.text();
+      if (content.length > 80000) throw Error('Subtitle melebihi batas 80.000 karakter.');
+      source.value = content;
+      notice.textContent = 'Subtitle siap. Klik Buat catatan.';
+    } catch (error) { notice.textContent = error.message; }
+    finally { event.target.value = ''; }
+  });
+  $('studyGenerate').addEventListener('click', () => {
+    try {
+      const {formulas, theory} = KognixNotes.material(lesson);
+      const title = video.judul || ptTitle(lesson);
+      const notes = KognixNotes.summarize(source.value, title);
+      const append = (heading, items) => items.length ? '\n\n' + heading + '\n' + items.map(item => '• ' + item).join('\n') : '';
+      draft.value = notes + append('Rumus terkait dari materi', formulas) + append('Teori terkait dari materi', theory);
+      output.hidden = false;
+      notice.textContent = 'Catatan siap diperiksa dan diedit.';
+      save();
+    } catch (error) { notice.textContent = error.message; }
+  });
+  $('studyCopy').addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(draft.value); notice.textContent = 'Catatan disalin.'; }
+    catch { draft.focus(); draft.select(); notice.textContent = 'Teks dipilih. Salin dari perangkatmu.'; }
+  });
+  $('studyDownload').addEventListener('click', () => {
+    const href = URL.createObjectURL(new Blob([draft.value], {type: 'text/plain;charset=utf-8'}));
+    const link = document.createElement('a');
+    link.href = href; link.download = 'catatan-kognix.txt'; link.click();
+    setTimeout(() => URL.revokeObjectURL(href), 1000);
+  });
+}
+
 function pMK(id, urutan) {
   const m = mkById(id);
   if (!m || m.prodi_id !== ME.prodi_id || m.semester !== ME.semester) {
@@ -382,6 +456,7 @@ function pMK(id, urutan) {
         ${cur.ringkasan ? `<p style="margin-top:10px">${esc(cur.ringkasan)}</p>` : cur.jenis === 'kuliah' ? '<p class="muted" style="margin-top:10px">Ringkasan materi belum ditambahkan Admin.</p>' : `<p style="margin-top:10px">${cur.jenis === 'uts' ? 'Ujian tengah semester mencakup pertemuan 1–7.' : 'Ujian akhir semester mencakup pertemuan 8–14.'} Tandai selesai setelah kamu mengikuti ujian.</p>`}
         ${(cur.poin || []).length ? `<h3 style="margin-top:16px">Poin penting</h3><ul>${cur.poin.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
         ${D.vid.some(v => v.pertemuan_id === cur.id) ? `<button class="btn line sm" type="button" id="playThis" style="margin-top:14px">Putar video pertemuan ini</button>` : ''}
+        ${cur.jenis === 'kuliah' ? notesPanel(cur, curV) : ''}
         ${soalSection(cur)}${bankLink(cur)}
         <h3 style="margin-top:20px">Status belajar</h3><div class="seg" role="group" aria-label="Status pertemuan" style="margin-top:8px">${[['belum', 'Belum'], ['sedang', 'Sedang dipelajari'], ['selesai', 'Selesai']].map(([k, t]) => `<button type="button" data-st="${k}" aria-pressed="${s === k}">${t}</button>`).join('')}</div>
         ${nv != null ? `<p style="margin-top:12px"><span class="pill ok">Nilai ${nv}</span></p>` : ''}
@@ -391,6 +466,7 @@ function pMK(id, urutan) {
   if (root.querySelector('.plist')) root.querySelector('.plist').addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (!b) return; curVid = +b.dataset.v; go(`mk-${id}-p${b.dataset.u}`); });
   root.querySelector('.plist2').addEventListener('click', e => { const b = e.target.closest('[data-u]'); if (b) { curVid = null; go(`mk-${id}-p${b.dataset.u}`); } });
   if ($('player')) $('player').addEventListener('click', e => { const y = e.target.closest('[data-yt]'); if (!y) return; const f = document.createElement('iframe'); f.src = `https://www.youtube-nocookie.com/embed/${y.dataset.yt}?autoplay=1&rel=0`; f.title = y.getAttribute('aria-label'); f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; f.allowFullscreen = true; y.replaceWith(f); });
+  if (cur.jenis === 'kuliah') bindNotes(cur, curV);
   bindSoal(root.querySelector('.pdetail'), id, cur);
   const pt = $('playThis'); if (pt) pt.addEventListener('click', () => { $('player').scrollIntoView({behavior: 'smooth', block: 'center'}); });
   root.querySelector('.seg').addEventListener('click', async e => {
@@ -1165,7 +1241,11 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
 if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', e => { if (e.data && typeof e.data.kognixHash === 'string' && /^[\w-]*$/.test(e.data.kognixHash)) location.hash = e.data.kognixHash; });
 
 /* ---------- AI Kamera: foto soal tugas, AI menuliskan penyelesaiannya ---------- */
-const AIK = {blob: null, url: '', mk: '', teks: '', busy: false, cur: null, err: ''};
+const localAIKey = () => 'kognix-camera:' + ME.id;
+const localAIHistory = () => {
+  try { return JSON.parse(localStorage.getItem(localAIKey()) || '[]'); } catch { return []; }
+};
+const AIK = {reviewedBlob: null, blob: null, url: '', mk: '', teks: '', busy: false, cur: null, err: ''};
 function mdLite(t) {
   const inl = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/`([^`]+)`/g, '<code>$1</code>');
   const out = []; let list = null;
@@ -1185,7 +1265,6 @@ const judulAI = h => {
   const s = (h.pertanyaan || '').split('\n')[0].trim() || ((h.jawaban || '').split(/###\s*Soal\s*\n/)[1] || '').split('\n').find(x => x.trim()) || 'Foto soal';
   return s.length > 80 ? s.slice(0, 80) + '…' : s;
 };
-const toB64 = b => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1]); r.onerror = () => rej(new Error('Foto tidak bisa dibaca.')); r.readAsDataURL(b); });
 const aiUrlCache = {};
 async function fillAiFotos(root) {
   for (const img of root.querySelectorAll('img[data-aifoto]')) {
@@ -1205,29 +1284,29 @@ function aiResult(h) {
 }
 function pAI(mkParam) {
   if (mkParam) AIK.mk = String(mkParam);
-  const mks = curMk(), hist = D.ai || [], cur = AIK.cur && hist.find(x => x.id === AIK.cur);
+  const mks = curMk(), hist = [...localAIHistory(), ...(D.ai || [])], cur = AIK.cur && hist.find(x => x.id === AIK.cur);
   const sk = '<div class="aiwait"><span class="spin big"></span><b>AI sedang membaca dan mengerjakan soal…</b><span class="small muted">Biasanya selesai dalam beberapa detik.</span></div>' + [90, 70, 82, 60, 76].map(w => `<div class="sk" style="width:${w}%"></div>`).join('');
   $('mPage').innerHTML = `<div class="wrap page">${crumb('AI Kamera')}
     <div class="sechead" style="margin-top:8px"><div><h1>AI Kamera</h1><p class="muted" style="margin-top:6px">Foto soal tugas kuliahmu. AI membaca soalnya, lalu menuliskan konsep, langkah penyelesaian, dan jawaban akhir.</p></div></div>
-    ${!ONLINE ? '<div class="banner"><span>Mode demo: AI belum terhubung. Jawaban yang muncul adalah contoh format, bukan hasil membaca fotomu.</span></div>' : ''}
+    <div class="banner"><span>Model Kognix memproses foto cetak di perangkat ini. Periksa teks hasil baca sebelum menghitung. Riwayat baru tersimpan di browser ini.</span></div>
     <div class="aigrid"><section class="card aiform" aria-labelledby="aiH"><h2 id="aiH">Soal</h2>
-      <div>${AIK.url ? `<img class="aiprev" src="${AIK.url}" alt="Foto soal yang akan dikirim"><div class="shot"><button type="button" class="btn line sm" id="aiRetake" ${AIK.busy ? 'disabled' : ''}>Ganti foto</button><button type="button" class="btn ghost sm" id="aiRm" style="color:var(--bad)" ${AIK.busy ? 'disabled' : ''}>Hapus foto</button></div>`
+      <div>${AIK.url ? `<img class="aiprev" src="${AIK.url}" alt="Foto soal yang akan dibaca"><div class="shot"><button type="button" class="btn line sm" id="aiRetake" ${AIK.busy ? 'disabled' : ''}>Ganti foto</button><button type="button" class="btn ghost sm" id="aiRm" style="color:var(--bad)" ${AIK.busy ? 'disabled' : ''}>Hapus foto</button></div>`
         : `<div class="aidrop">${IC.ai}<b>Foto soal tugas</b><p class="small muted">Pastikan soal terlihat jelas, cukup terang, dan tidak terpotong.</p><div class="shot" style="justify-content:center"><button type="button" class="btn acc" id="aiCam">Buka kamera</button><label class="btn line" style="cursor:pointer">Pilih dari galeri<input type="file" id="aiFile" accept="image/*" hidden></label></div></div>`}</div>
-      <label class="field">Mata kuliah <span class="hint">opsional, membantu AI memahami konteks</span><select id="aiMk"><option value="">Tidak spesifik</option>${mks.map(m => `<option value="${m.id}" ${String(m.id) === AIK.mk ? 'selected' : ''}>${esc(m.kode)} · ${esc(m.nama)}</option>`).join('')}</select></label>
-      <label class="field">Catatan atau soal tertulis <span class="hint">opsional</span><textarea id="aiTeks" maxlength="2000" placeholder="Contoh: kerjakan nomor 2 dan 3 saja. Bisa juga ketik soalnya di sini tanpa foto.">${esc(AIK.teks)}</textarea></label>
+      <label class="field">Mata kuliah <span class="hint">opsional, untuk menandai riwayat</span><select id="aiMk"><option value="">Tidak spesifik</option>${mks.map(m => `<option value="${m.id}" ${String(m.id) === AIK.mk ? 'selected' : ''}>${esc(m.kode)} · ${esc(m.nama)}</option>`).join('')}</select></label>
+      <label class="field">Teks soal <span class="hint">Periksa angka, simbol, dan satuannya setelah foto dibaca.</span><textarea id="aiTeks" maxlength="2000" placeholder="Contoh: 2x + 5 = 17. Kamu juga bisa mengetik soal tanpa foto.">${esc(AIK.teks)}</textarea></label>
       <p class="err" id="aiErr" aria-live="polite">${esc(AIK.err)}</p>
-      <button type="button" class="btn pri" id="aiGo" style="width:100%" ${AIK.busy ? 'disabled' : ''}>${AIK.busy ? '<span class="spin"></span>AI sedang mengerjakan…' : 'Jawab dengan AI'}</button></section>
-    <section class="card aires" id="aiRes" aria-live="polite" aria-busy="${AIK.busy}">${AIK.busy ? sk : cur ? aiResult(cur) : `<div class="aiempty">${IC.ai}<b>Jawaban akan muncul di sini</b><p class="small muted">Foto soal atau ketik soalnya, lalu tekan <b>Jawab dengan AI</b>.</p></div>`}</section></div>
+      <button type="button" class="btn pri" id="aiGo" style="width:100%" ${AIK.busy ? 'disabled' : ''}>${AIK.busy ? '<span class="spin"></span>AI sedang mengerjakan…' : AIK.blob && AIK.reviewedBlob !== AIK.blob ? 'Baca foto' : 'Hitung dan bahas'}</button></section>
+    <section class="card aires" id="aiRes" aria-live="polite" aria-busy="${AIK.busy}">${AIK.busy ? sk : cur ? aiResult(cur) : `<div class="aiempty">${IC.ai}<b>Jawaban akan muncul di sini</b><p class="small muted">Baca foto atau ketik soalnya, lalu tekan <b>Hitung dan bahas</b>.</p></div>`}</section></div>
     <h2 style="margin:28px 0 12px">Riwayat AI Kamera</h2>
     ${hist.length ? `<div class="aihist">${hist.map(h => { const m = h.mk_id && mkById(h.mk_id); return `<article class="aih ${h.id === AIK.cur ? 'on' : ''}"><button type="button" class="aiopen" data-aio="${h.id}">${h.foto_path ? `<img data-aifoto="${esc(h.foto_path)}" alt="">` : `<span class="aiic">${IC.ai}</span>`}<span style="min-width:0"><b>${esc(judulAI(h))}</b><span class="tiny muted">${fmtDT(h.created_at)}${m ? ' · ' + esc(m.kode) : ''}</span></span></button><button type="button" class="ab dang" data-aidel="${h.id}">Hapus</button></article>`; }).join('')}</div>`
       : '<div class="empty">Belum ada riwayat. Pertanyaan yang sudah dijawab AI tersimpan di sini.</div>'}</div>`;
   AIK.err = '';
   const root = $('mPage').firstElementChild;
-  const setBlob = b => { if (!b) return; if (!/^image\//.test(b.type || 'image/jpeg')) { AIK.err = 'Pilih file gambar (JPG/PNG).'; pAI(); return; } AIK.blob = b; AIK.url = URL.createObjectURL(b); pAI(); };
+  const setBlob = b => { if (!b) return; if (!/^image\//.test(b.type || 'image/jpeg')) { AIK.err = 'Pilih file gambar (JPG/PNG).'; pAI(); return; } if (AIK.url) URL.revokeObjectURL(AIK.url); AIK.blob = b; AIK.reviewedBlob = null; AIK.url = URL.createObjectURL(b); pAI(); };
   const keep = () => { AIK.teks = $('aiTeks').value; AIK.mk = $('aiMk').value; };
   [$('aiCam'), $('aiRetake')].forEach(x => x && x.addEventListener('click', async () => { keep(); setBlob(await openCamera('Foto soal tugas')); }));
   if ($('aiFile')) $('aiFile').addEventListener('change', e => { keep(); setBlob(e.target.files[0]); });
-  if ($('aiRm')) $('aiRm').addEventListener('click', () => { keep(); AIK.blob = null; AIK.url = ''; pAI(); });
+  if ($('aiRm')) $('aiRm').addEventListener('click', () => { keep(); URL.revokeObjectURL(AIK.url); AIK.blob = AIK.reviewedBlob = null; AIK.url = ''; pAI(); });
   $('aiTeks').addEventListener('input', e => { AIK.teks = e.target.value; });
   $('aiMk').addEventListener('change', e => { AIK.mk = e.target.value; });
   $('aiGo').addEventListener('click', askAI);
@@ -1235,7 +1314,13 @@ function pAI(mkParam) {
   if ($('aiNew')) $('aiNew').addEventListener('click', () => { AIK.cur = null; pAI(); $('aiH').scrollIntoView({behavior: 'smooth', block: 'start'}); });
   root.querySelectorAll('[data-aio]').forEach(b => b.addEventListener('click', () => { keep(); AIK.cur = +b.dataset.aio; pAI(); $('aiRes').scrollIntoView({behavior: 'smooth', block: 'start'}); }));
   armDelete(root, '[data-aidel]', 'Yakin?', async b => {
-    const id = +b.dataset.aidel, h = D.ai.find(x => x.id === id);
+    const id = +b.dataset.aidel;
+    if (id < 0) {
+      localStorage.setItem(localAIKey(), JSON.stringify(localAIHistory().filter(row => row.id !== id)));
+      if (AIK.cur === id) AIK.cur = null;
+      toast('Riwayat dihapus.'); pAI(); return;
+    }
+    const h = D.ai.find(x => x.id === id);
     ok(await sb.from('ai_riwayat').delete().eq('id', id)); if (h.foto_path) sb.storage.from('ai-foto').remove([h.foto_path]).catch(() => {});
     D.ai = D.ai.filter(x => x.id !== id); if (AIK.cur === id) AIK.cur = null; toast('Riwayat dihapus.'); pAI();
   });
@@ -1246,22 +1331,21 @@ async function askAI() {
   if (!AIK.blob && !AIK.teks) { $('aiErr').textContent = 'Foto soalnya dulu, atau ketik soal di kolom catatan.'; return; }
   AIK.busy = true; pAI(); if (innerWidth < 1000) $('aiRes').scrollIntoView({behavior: 'smooth', block: 'start'});
   try {
-    let gambar = null, foto_path = '';
-    if (AIK.blob) {
-      const b = await shrink(AIK.blob, 1600, 0.85); gambar = await toB64(b);
-      foto_path = `${ME.id}/${Date.now()}.jpg`;
-      const up = await sb.storage.from('ai-foto').upload(foto_path, b, {contentType: 'image/jpeg'}); if (up.error) foto_path = '';
+    if (AIK.blob && AIK.reviewedBlob !== AIK.blob) {
+      AIK.teks = await KognixCamera.readPhoto(AIK.blob);
+      AIK.reviewedBlob = AIK.blob;
+      toast('Periksa hasil baca kamera sebelum menghitung.');
+    } else {
+      if (!AIK.teks || AIK.teks.includes('□')) throw Error('Lengkapi atau perbaiki teks yang dibaca kamera.');
+      const row = {id: -Date.now(), created_at: new Date().toISOString(),
+        mk_id: AIK.mk ? +AIK.mk : null, pertanyaan: AIK.teks, jawaban: KognixCamera.solve(AIK.teks)};
+      localStorage.setItem(localAIKey(), JSON.stringify([row, ...localAIHistory()].slice(0, 50)));
+      AIK.cur = row.id;
+      if (AIK.url) URL.revokeObjectURL(AIK.url);
+      AIK.blob = AIK.reviewedBlob = null; AIK.url = ''; AIK.teks = '';
+      toast('Pembahasan siap.');
     }
-    const {data, error} = await sb.functions.invoke('ai-kamera', {body: {gambar, mime: 'image/jpeg', teks: AIK.teks, mk_id: AIK.mk ? +AIK.mk : null, foto_path}});
-    if (error) {
-      let m = ''; try { m = (await error.context.json()).error; } catch (e) {}
-      if (!m && error.context && error.context.status === 404) m = 'AI Kamera belum dipasang di server (Edge Function ai-kamera). Hubungi Admin.';
-      if (!m && /FunctionsFetchError|FunctionsRelayError/.test(error.name || '')) m = 'AI Kamera belum bisa dihubungi. Periksa koneksi, atau Edge Function ai-kamera belum dipasang.';
-      throw m || friendly(error);
-    }
-    D.ai = [data.row].concat(D.ai || []); AIK.cur = data.row.id; AIK.blob = null; AIK.url = ''; AIK.teks = '';
-    toast(data.sisa != null ? `Jawaban siap. Sisa ${data.sisa} pertanyaan AI hari ini.` : 'Jawaban siap.');
-  } catch (ex) { AIK.err = typeof ex === 'string' ? ex : friendly(ex); }
+  } catch (error) { AIK.err = error.message || String(error); }
   AIK.busy = false;
   if (/^#aikamera/.test(location.hash)) pAI();
 }
@@ -1578,9 +1662,11 @@ function ptForm(pid) {
   const p = D.pt.find(x => x.id === pid), m = mkById(p.mk_id);
   openDrawer(`${labelL(p)} · ${m.nama}`, `<label class="field">Judul / topik<input type="text" id="p_judul" maxlength="160" value="${esc(p.judul)}"></label>
     <label class="field">Ringkasan materi<textarea id="p_ring" maxlength="2000">${esc(p.ringkasan)}</textarea></label>
-    <label class="field">Poin penting <span class="hint">satu poin per baris</span><textarea id="p_poin">${esc((p.poin || []).join('\n'))}</textarea></label>`,
+    <label class="field">Poin penting <span class="hint">satu poin per baris</span><textarea id="p_poin">${esc((p.poin || []).join('\n'))}</textarea></label>
+    <label class="field">Rumus <span class="hint">Satu rumus per baris. Sertakan arti simbol atau satuan jika perlu.</span><textarea id="p_rumus" maxlength="10000">${esc(p.rumus || '')}</textarea></label>
+    <label class="field">Teori <span class="hint">Satu konsep per baris.</span><textarea id="p_teori" maxlength="10000">${esc(p.teori || '')}</textarea></label>`,
   async () => {
-    const row = {judul: $('p_judul').value.trim(), ringkasan: $('p_ring').value.trim(), poin: lines($('p_poin').value)};
+    const row = {judul: $('p_judul').value.trim(), ringkasan: $('p_ring').value.trim(), poin: lines($('p_poin').value), rumus: $('p_rumus').value.trim(), teori: $('p_teori').value.trim()};
     if (p.jenis === 'kuliah' && !row.judul) throw 'Isi judul/topik pertemuan.';
     Object.assign(p, ok(await sb.from('pertemuan').update(row).eq('id', pid).select().single())); toast('Materi pertemuan tersimpan.'); renderAdmin();
   });
@@ -1604,6 +1690,7 @@ function videoForm(id, prePt) {
     <label class="field">Pertemuan<select id="v_pt"></select></label>
     <label class="field">Judul video<input type="text" id="v_judul" maxlength="140" value="${esc(v.judul)}"></label>
     <label class="field">Deskripsi singkat<textarea id="v_desk" maxlength="500" style="min-height:64px">${esc(v.deskripsi)}</textarea></label>
+    <label class="field">Transkrip video <span class="hint">Opsional. Tempel teks atau isi subtitle VTT/SRT.</span><textarea id="v_transkrip" maxlength="80000">${esc(v.transkrip || '')}</textarea></label>
     <div class="two"><label class="field">Durasi <span class="hint">menit:detik</span><input type="text" id="v_dur" value="${esc(v.durasi)}" placeholder="12:30"></label><label class="field">Urutan<input type="number" id="v_urut" value="${v.urutan}"></label></div>
     <fieldset><legend>Sumber video</legend><div class="radios"><label><input type="radio" name="v_src" value="yt" ${!v.file ? 'checked' : ''}> Tautan YouTube</label><label><input type="radio" name="v_src" value="up"> Unggah file</label><label><input type="radio" name="v_src" value="url" ${v.file ? 'checked' : ''}> URL / nama file</label></div>
       <label class="field" id="w_yt" style="margin-top:8px">Tautan YouTube<input type="url" id="v_yt" value="${esc(v.youtube)}" placeholder="https://www.youtube.com/watch?v=…"></label>
@@ -1611,7 +1698,7 @@ function videoForm(id, prePt) {
       <label class="field" id="w_url" style="margin-top:8px">URL atau nama file<input type="text" id="v_url" value="${esc(v.file)}" placeholder="https://… atau video.mp4"></label></fieldset>`,
   async () => {
     const pid = +$('v_pt').value, src = $('dForm').querySelector('[name=v_src]:checked').value;
-    const row = {pertemuan_id: pid, judul: $('v_judul').value.trim(), deskripsi: $('v_desk').value.trim(), durasi: $('v_dur').value.trim(), urutan: +$('v_urut').value || 0, youtube: '', file: ''};
+    const row = {pertemuan_id: pid, judul: $('v_judul').value.trim(), deskripsi: $('v_desk').value.trim(), transkrip: $('v_transkrip').value.trim(), durasi: $('v_dur').value.trim(), urutan: +$('v_urut').value || 0, youtube: '', file: ''};
     if (!pid) throw 'Pilih mata kuliah dan pertemuan.'; if (!row.judul) throw 'Isi judul video.';
     if (row.durasi && !/^(\d{1,2}:)?\d{1,3}:[0-5]\d$/.test(row.durasi)) throw 'Tulis durasi seperti 12:30 atau 1:05:00.';
     if (src === 'yt') { if (!ytId($('v_yt').value)) throw 'Tautan YouTube belum dikenali.'; row.youtube = $('v_yt').value.trim(); }

@@ -6,7 +6,7 @@ Website statis (HTML + JavaScript, tanpa build) untuk GitHub Pages, dengan login
 
 **Mahasiswa**
 - Menu atas hanya **Beranda** dan **Mata kuliah**. Fitur lain dibuka dari kartu **Fitur belajar** di Beranda, sedangkan profil dan pengaturan dibuka lewat foto profil.
-- **AI Kamera**: foto soal tugas (kamera atau galeri), pilih mata kuliah dan tulis catatan bila perlu. AI menuliskan soal, konsep, langkah penyelesaian, dan jawaban akhir. Riwayat tersimpan dan bisa disalin atau dihapus. Batas bawaannya 20 pertanyaan per mahasiswa per 24 jam.
+- **AI Kamera**: baca foto soal cetak, periksa teks, dan hitung soal yang didukung. Riwayat baru disimpan di browser dan bisa disalin atau dihapus.
 - **Bank soal**: latihan pilihan ganda per pertemuan dengan saringan mata kuliah, cakupan UTS/UAS, pertemuan, tingkat, dan status. Jawaban diperiksa di server, lalu kunci dan pembahasan ditampilkan.
 - **Tryout UTS & UAS**: 10 soal acak dari bank soal (UTS = pertemuan 1–7, UAS = pertemuan 8–14), 2 menit per soal, penanda ragu-ragu, dan pengumpulan otomatis saat waktu habis. Nilai dihitung di server, lalu riwayat dan pembahasan disimpan.
 - **Jadwal belajar**: jadwal mingguan atau sekali saja dalam tampilan per minggu, dengan pengingat 0 menit sampai 1 hari sebelumnya. Jadwal bisa diunduh sebagai file kalender (.ics) untuk Google Calendar atau kalender HP.
@@ -80,21 +80,21 @@ Jalankan ulang seluruh `supabase-setup.sql` di **SQL Editor** (aman dijalankan b
 
 Data lama tetap ada.
 
-## Mengaktifkan AI Kamera (setelah punya kunci API)
+## AI Kamera lokal
 
-Di mode demo, AI Kamera menampilkan contoh jawaban. Untuk jawaban sungguhan:
+AI Kamera membaca foto cetak di browser, menampilkan teks untuk diperiksa,
+lalu menghitung setelah mahasiswa menekan **Hitung dan bahas**. File model
+berasal dari pelatihan bobot acak menggunakan gambar karakter sintetis.
+Foto tidak diunggah dan riwayat baru tersimpan di browser per akun.
+Riwayat lama yang sudah ada di Supabase tetap bisa dibuka.
 
-1. Buat kunci API, pilih salah satu:
-   - **Claude (Anthropic)**: buat di https://console.anthropic.com.
-   - **Gemini (Google)**: buat di Google AI Studio.
-2. Di Supabase, buka **Edge Functions → Deploy a new function → Via Editor**, beri nama `ai-kamera`, tempel seluruh isi `ai-kamera-edge-function.ts`, lalu **Deploy**. Biarkan opsi **Verify JWT** menyala.
-3. Buka **Edge Functions → Secrets** dan tambahkan:
-   - Claude: `ANTHROPIC_API_KEY` berisi kunci Anda. Opsional: `AI_MODEL`, bawaannya `claude-sonnet-5-5`.
-   - Gemini: `AI_PROVIDER` = `gemini`, `GEMINI_API_KEY` berisi kunci Anda, dan `AI_MODEL` berisi nama model Gemini yang mendukung gambar (lihat daftar model di dokumentasi Gemini).
-   - Opsional: `AI_LIMIT_HARIAN` untuk batas pertanyaan per mahasiswa per 24 jam (bawaan 20).
-4. Pastikan `supabase-setup.sql` terbaru sudah dijalankan. Skrip ini membuat tabel `ai_riwayat` dan bucket `ai-foto`.
-
-Kunci API hanya tersimpan di server Supabase. Jangan menaruhnya di `config.js`. Biaya AI dihitung oleh penyedia per pemakaian, jadi atur batas harian sesuai anggaran.
+- Matematika: persamaan linear satu variabel dan turunan polinomial.
+- Fisika: percepatan dari massa dalam kg dan resultan gaya dalam N.
+- Foto: satu soal cetak, teks gelap, latar terang, dan sejajar kamera.
+  Gunakan kolom teks untuk membetulkan hasil baca atau mengetik soal manual.
+- Pelatihan ulang: instal NumPy, Pillow dan font DejaVu atau Liberation
+  pada Linux, lalu jalankan `python ai-local/train.py` dari akar proyek.
+  Publikasikan file bobot `ai-local/glyph-model.json` bersama skrip kamera.
 
 ## Menjalankan di komputer
 
@@ -108,3 +108,17 @@ Kunci API hanya tersimpan di server Supabase. Jangan menaruhnya di `config.js`. 
 - Notifikasi browser muncul selama Kognix terbuka, termasuk di tab lain. Agar tetap diingatkan saat browser ditutup, unduh jadwal ke kalender (.ics). Di iPhone, notifikasi web hanya berjalan bila situs ditambahkan ke Layar Utama.
 - Laporan PDF kini menampilkan nilai tryout terbaik per mata kuliah, ditandai sebagai latihan mandiri, bukan nilai resmi.
 - Laporan PDF dibuat di browser (jsPDF dari jsDelivr), jadi butuh koneksi internet saat pertama kali diunduh.
+
+## Catatan video, rumus, dan teori
+
+Untuk Supabase yang sudah ada, jalankan `kognix-catatan-migration.sql` sekali
+di SQL Editor sebelum menayangkan pembaruan. Untuk instalasi baru, kolomnya
+sudah ditambahkan di `supabase-setup.sql`.
+
+- Admin bisa menambahkan transkrip pada formulir video dan melengkapi rumus
+  serta teori pada formulir materi pertemuan.
+- Mahasiswa bisa memakai transkrip dari Admin, menempel teks sendiri, atau
+  memilih file TXT, SRT, atau VTT. Fitur ini tidak mengekstrak audio video.
+- Catatan memilih kalimat penting dari transkrip dan melampirkan rumus dan
+  teori dari materi. Proses berjalan di browser dan tidak memakai API AI.
+- Catatan bisa diedit, disalin, atau diunduh. Draf disimpan di browser ini.
