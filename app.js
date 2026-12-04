@@ -143,9 +143,6 @@ const STORY = `<section class="astory">
   <span class="brand"><img src="kognix-maskot-96.png" width="48" height="48" alt="">Kognix <b>Belajar</b></span>
   <div><h1>Kuliah lebih terarah, satu semester satu peta</h1><p class="lead">Materi tiap pertemuan, video pembelajaran, latihan bisa dijawab lewat kamera, target belajar, dan laporan pencapaian per semester.</p></div><img class="mascot" src="kognix-maskot-512.webp" width="512" height="512" alt="Maskot Kognix membaca buku">
   <div class="feat">
-    <div><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect x="3" y="5" width="22" height="18" rx="4" fill="#fff" opacity=".9"/><path d="M12 10l6 4-6 4z" fill="#fbbf24"/></svg>Video di atas, materi per pertemuan di bawahnya</div>
-    <div><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><g fill="#fff">${Array.from({length: 8}, (_, i) => `<rect x="${3 + (i % 4) * 6}" y="${7 + Math.floor(i / 4) * 8}" width="4.5" height="6" rx="1.5" opacity="${i < 5 ? 1 : .45}"/>`).join('')}</g></svg>16 pertemuan per mata kuliah, progresnya tercatat</div>
-    <div><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><path d="M8 3h9l5 5v17H8z" fill="#fff"/><path d="M11 14h8M11 18h8M11 10h4" stroke="#a4161a" stroke-width="2" stroke-linecap="round"/></svg>Unduh laporan pencapaian semester (PDF)</div>
   </div></section>`;
 function renderAuth(msg) {
   const isUp = authMode === 'daftar';
