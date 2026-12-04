@@ -65,6 +65,7 @@
     const hh = x => String(x).padStart(2, '0'), iso = d => `${d.getFullYear()}-${hh(d.getMonth() + 1)}-${hh(d.getDate())}`, e = new Date(t.getTime() + 60 * 6e4);
     db.jadwal.push({id: ++db.seq, user_id: 'u-rani', judul: 'Review materi Elektronika Analog', mk_id: 2, hari: [], tanggal: iso(t), mulai: `${hh(t.getHours())}:${hh(t.getMinutes())}`, selesai: e.getDate() === t.getDate() ? `${hh(e.getHours())}:${hh(e.getMinutes())}` : '23:59', pengingat: 10, catatan: '', created_at: now()});
     db.semester_requests.push({id: ++db.seq, user_id: 'u-bima', dari: 1, ke: 2, keterangan: 'Semester 1 selesai, IPS 3,52. KHS terlampir.', bukti_link: 'https://contoh.kampus.ac.id/khs/1301260042', bukti_path: '', status: 'menunggu', catatan_admin: '', created_at: now(), diputus_at: null});
+    tambahKurikulumDasar(db);
     return db;
   }
   function buatPertemuan(db, mk_id) {
@@ -75,12 +76,34 @@
     }
   }
 
+  function tambahKurikulumDasar(db) {
+    const fakultas = new Set(db.fakultas.filter(f => ['Fakultas Teknik Elektro', 'Fakultas Informatika'].includes(f.nama)).map(f => f.id));
+    for (const prodi of db.prodi.filter(p => fakultas.has(p.fakultas_id))) {
+      for (const paket of window.KURIKULUM_DASAR) {
+        let mk = db.matakuliah.find(m => m.prodi_id === prodi.id && m.kode === paket.kode);
+        if (!mk) {
+          const {materi, ...data} = paket;
+          mk = {id: ++db.seq, prodi_id: prodi.id, urutan: 100, ...data};
+          db.matakuliah.push(mk);
+        }
+        mk.semester = paket.semester;
+        buatPertemuan(db, mk.id);
+        for (const p of db.pertemuan.filter(p => p.mk_id === mk.id && p.jenis === 'kuliah')) {
+          const isi = paket.materi[p.nomor - 1];
+          if (!isi) continue;
+          for (const kolom of ['judul', 'teori', 'rumus']) if (!p[kolom]) p[kolom] = isi[kolom];
+        }
+      }
+    }
+  }
+
   let db;
   try { db = JSON.parse(localStorage.getItem(KEY)); } catch (e) { db = null; }
   if (!db || !db.users || !db.soal) db = seed();
   if (!db.ai_riwayat) db.ai_riwayat = [];
   if (!db.bank_soal) { const f = seed(); ['bank_soal', 'bank_kunci', 'tryout_hasil', 'jadwal'].forEach(t => db[t] = f[t]); db.seq = Math.max(db.seq, f.seq); }
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) {} };
+  tambahKurikulumDasar(db);
   save();
   let session = null;
   try { session = JSON.parse(localStorage.getItem(SKEY)); } catch (e) {}

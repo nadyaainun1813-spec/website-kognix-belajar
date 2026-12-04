@@ -141,10 +141,59 @@ function readAcademic(root) {
 }
 const STORY = `<section class="astory">
   <span class="brand"><img src="kognix-maskot-96.png" width="48" height="48" alt="">Kognix <b>Belajar</b></span>
-  <div><h1>Kuliah lebih terarah, satu semester satu peta</h1><p class="lead">Materi tiap pertemuan, video pembelajaran, latihan bisa dijawab lewat kamera, target belajar, dan laporan pencapaian per semester.</p></div><img class="mascot" src="kognix-maskot-512.webp" width="512" height="512" alt="Maskot Kognix membaca buku">
-  <div class="feat">
-    
-  </div></section>`;
+  <div><h1>Ruang belajar untuk kuliahmu</h1></div>
+  <img class="mascot" src="kognix-maskot-512.webp" width="512" height="512" alt="">
+</section>`;
+let recoveringPassword = false;
+
+function renderPasswordReset(email = '') {
+  const change = recoveringPassword;
+  $('vAuth').innerHTML = `<div class="auth">${STORY}<section class="aform"><div class="acard card stack">
+    <h2>${change ? 'Buat kata sandi baru' : 'Lupa kata sandi'}</h2>
+    <form id="resetForm" class="stack">
+      ${change ? `<label class="field">Kata sandi baru<input id="resetPassword" type="password" autocomplete="new-password" minlength="6" required></label>
+        <label class="field">Ulangi kata sandi baru<input id="resetConfirm" type="password" autocomplete="new-password" minlength="6" required></label>`
+      : `<label class="field">Email akun<input id="resetEmail" type="email" autocomplete="email" value="${esc(email)}" required></label>`}
+      <p id="resetStatus" class="small muted" role="status">${!ONLINE ? 'Reset lewat email tersedia untuk akun yang terhubung ke Supabase.' : ''}</p>
+      <button class="btn pri" id="resetSubmit" ${!ONLINE ? 'disabled' : ''}>${change ? 'Simpan kata sandi' : 'Kirim tautan reset'}</button>
+      <button type="button" class="btn line" id="resetBack">Kembali ke Masuk</button>
+    </form>
+  </div></section></div>`;
+  show('auth');
+  $('resetBack').addEventListener('click', async () => {
+    if (change) {
+      await logout();
+      recoveringPassword = false;
+      return;
+    }
+    renderAuth();
+    $('a_email').value = email;
+  });
+  $('resetForm').addEventListener('submit', async event => {
+    event.preventDefault();
+    const status = $('resetStatus'), button = $('resetSubmit'), back = $('resetBack');
+    button.disabled = back.disabled = true;
+    try {
+      if (change) {
+        const password = $('resetPassword').value;
+        if (password !== $('resetConfirm').value) throw Error('Kedua kata sandi harus sama.');
+        ok(await sb.auth.updateUser({password}));
+        await logout();
+        recoveringPassword = false;
+        $('aErr').className = 'okmsg';
+        $('aErr').textContent = 'Kata sandi sudah diperbarui. Silakan masuk kembali.';
+      } else {
+        const redirectTo = location.origin + location.pathname;
+        ok(await sb.auth.resetPasswordForEmail($('resetEmail').value.trim(), {redirectTo}));
+        status.className = 'okmsg';
+        status.textContent = 'Jika email terdaftar, cek kotak masuk atau folder spam untuk tautan reset.';
+      }
+    } catch (error) {
+      status.className = 'err';
+      status.textContent = friendly(error);
+    } finally { button.disabled = back.disabled = false; }
+  });
+}
 function renderAuth(msg) {
   const isUp = authMode === 'daftar';
   $('vAuth').innerHTML = `<div class="auth">${STORY}<section class="aform"><div class="acard card" style="padding:clamp(20px,3vw,32px)">
@@ -162,12 +211,13 @@ function renderAuth(msg) {
       <p class="err" id="aErr" aria-live="polite">${msg ? esc(msg) : ''}</p>
       <div style="display:flex;gap:10px">${isUp && reg.step === 2 ? '<button type="button" class="btn line" id="aBack">Kembali</button>' : ''}<button class="btn pri" style="flex:1" id="aBtn">${!isUp ? 'Masuk' : reg.step === 1 ? 'Lanjut' : 'Daftar'}</button></div>
     </form>
-    ${!isUp ? `<p class="small muted" style="margin-top:14px">Akun baru otomatis menjadi akun mahasiswa. Akun Admin diatur oleh pengelola.</p>` : ''}
+    ${!isUp ? '<button type="button" class="btn line sm" id="aForgot" style="margin-top:14px">Lupa kata sandi?</button>' : ''}
     ${!ONLINE && !isUp ? `<div class="demobox"><b class="small">Akun demo (kata sandi: demo123)</b>
       <div class="row"><span>Mahasiswa · Rani, S1 Teknik Elektro smt 3</span><button class="btn line sm" data-demo="rani@demo.id">Isi</button></div>
       <div class="row"><span>Admin akademik</span><button class="btn line sm" data-demo="admin@demo.id">Isi</button></div></div>` : ''}
   </div></section></div>`;
   const root = $('vAuth'); applySet();
+  $('aForgot')?.addEventListener('click', () => renderPasswordReset($('a_email').value.trim()));
   root.querySelectorAll('[data-mode]').forEach(b => b.addEventListener('click', () => { authMode = b.dataset.mode; renderAuth(); }));
   root.querySelectorAll('[data-demo]').forEach(b => b.addEventListener('click', () => { $('a_email').value = b.dataset.demo; $('a_pass').value = 'demo123'; $('aBtn').focus(); }));
   if (isUp && reg.step === 2) { bindAcademic(root, {fakultas: reg.fakultas, prodi: reg.prodi_id}); $('aBack').addEventListener('click', () => { reg.step = 1; renderAuth(); }); }
@@ -218,6 +268,7 @@ async function boot() {
   try {
     await loadStruktur();
     const {data} = await sb.auth.getSession();
+    if (recoveringPassword) { renderPasswordReset(); return; }
     if (!data.session) { renderAuth(); show('auth'); return; }
     EMAIL = data.session.user.email || '';
     ME = ok(await sb.from('profiles').select('*').eq('id', data.session.user.id).single());
@@ -249,20 +300,20 @@ async function loadMhs() {
 const curMk = () => D.mk.filter(m => m.prodi_id === ME.prodi_id && m.semester === ME.semester).sort((a, b) => a.urutan - b.urutan || a.kode.localeCompare(b.kode));
 function openMhs() {
   const a = akad(ME.prodi_id);
-  $('mAv').innerHTML = avHTML(ME); $('mNama').textContent = ME.nama; $('mNim').textContent = `${ME.nim} · Smt ${ME.semester}`;
+  $('mAv').innerHTML = avHTML(ME); $('mNama').textContent = ME.nama;
   show('mhs'); nsLoad(); route(); checkReminders();
 }
 window.addEventListener('hashchange', () => { if (document.body.dataset.view === 'mhs') route(); });
 function route() {
   const h = location.hash.slice(1) || 'beranda', m = h.match(/^mk-(\d+)(?:-p(\d+))?$/), pf = h.match(/^profil(?:-(edit|laporan|target|semester))?$|^pengaturan$/);
   const bk = h.match(/^banksoal(?:-(\d+)(?:-(\d+))?)?$/), tr = h.match(/^tryout(?:-(uts|uas))?$/), uj = h.match(/^ujian-(\d+)-(uts|uas)$/), hs = h.match(/^hasil-(\d+)$/), ai = h.match(/^aikamera(?:-(\d+))?$/);
-  const nav = m || h === 'matakuliah' ? 'matakuliah' : pf ? '' : 'beranda';
+  const nav = m || h === 'matakuliah' || h === 'belajar' ? 'matakuliah' : pf ? '' : 'beranda';
   document.querySelectorAll('#mNav a').forEach(a => a.dataset.p === nav ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   if (pf) $('mAv').setAttribute('aria-current', 'page'); else $('mAv').removeAttribute('aria-current');
   if (!$('nPanel').hidden) togglePanel(false);
   if (m) pMK(+m[1], m[2] ? +m[2] : null); else if (pf) pProfil(h === 'pengaturan' ? 'pengaturan' : pf[1] || 'ringkasan');
   else if (bk) pBank(bk[1] ? +bk[1] : null, bk[2] ? +bk[2] : null); else if (tr) pTryout(tr[1]); else if (uj) pUjian(+uj[1], uj[2]); else if (hs) pHasil(+hs[1]); else if (ai) pAI(ai[1] ? +ai[1] : null);
-  else ({matakuliah: pMatakuliah, target: pTarget, laporan: pLaporan, jadwal: pJadwal})[h] ? ({matakuliah: pMatakuliah, target: pTarget, laporan: pLaporan, jadwal: pJadwal})[h]() : pBeranda();
+  else ({belajar: pMatakuliah, matakuliah: pMatakuliah, target: pTarget, laporan: pLaporan, jadwal: pJadwal})[h] ? ({belajar: pMatakuliah, matakuliah: pMatakuliah, target: pTarget, laporan: pLaporan, jadwal: pJadwal})[h]() : pBeranda();
   window.scrollTo(0, 0);
 }
 const go = h => { if (location.hash.slice(1) === h) route(); else location.hash = h; };
@@ -285,51 +336,24 @@ const tPill = s => s.done ? '<span class="pill ok">Tercapai</span>' : s.late ? '
 const daysTxt = s => s.days === null ? 'Tanpa tenggat' : s.days === 0 ? 'Tenggat hari ini' : s.days > 0 ? `${s.days} hari lagi` : `Lewat ${-s.days} hari`;
 
 function pBeranda() {
-  const a = akad(ME.prodi_id), mks = curMk(), pend = D.req.find(r => r.status === 'menunggu');
-  const tot = mks.reduce((x, m) => { const s = mkStat(ME.id, m.id); x.s += s.s; x.n += s.n; x.d += s.d; return x; }, {s: 0, n: 0, d: 0});
-  const pct = tot.n ? Math.round(tot.s / tot.n * 100) : 0;
-  const last = D.prog.filter(p => D.pt.some(x => x.id === p.pertemuan_id && mks.some(m => m.id === x.mk_id))).sort((x, y) => String(y.updated_at).localeCompare(String(x.updated_at)))[0];
-  const lp = last && D.pt.find(x => x.id === last.pertemuan_id), lm = lp && mkById(lp.mk_id);
-  const tg = D.targets.map(t => ({t, s: targetState(t)})).sort((x, y) => (x.s.done - y.s.done) || ((x.s.days ?? 999) - (y.s.days ?? 999))).slice(0, 3);
-  $('mPage').innerHTML = `<section class="band"><div class="wrap bandgrid"><div><p class="muted small">Semester ${ME.semester} · Angkatan ${ME.angkatan || '—'}</p><h1>Halo, ${esc(ME.nama.split(' ')[0])}! Siap lanjut belajar?</h1>
-    <div class="chips"><span class="chip">${esc(a.rum)}</span><span class="chip">${esc(a.fak)}</span><span class="chip">${esc(a.prodi)}</span><span class="chip">NIM ${esc(ME.nim)}</span></div></div><img src="kognix-maskot-512.webp" width="512" height="512" alt=""></div></section>
-    <div class="wrap searchcard"><div class="search" role="search"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-      <input type="search" id="q" placeholder="Mau belajar apa hari ini? Cari mata kuliah atau topik…" aria-label="Cari materi" autocomplete="off"><span class="pill" style="flex:none">Semester ${ME.semester}</span></div><div class="sres" id="qres" hidden></div></div>
+  const pend = D.req.find(r => r.status === 'menunggu');
+  $('mPage').innerHTML = `<section class="band"><div class="wrap bandgrid"><h1>Halo, ${esc(ME.nama.split(' ')[0])}!</h1>
+    <img src="kognix-maskot-512.webp" width="512" height="512" alt=""></div></section>
     <div class="wrap page">
-      ${EX ? `<div class="banner"><span>Tryout ${JEN[EX.jenis]} ${esc(mkById(EX.mk).nama)} sedang berjalan · sisa <b data-left>${mmss(Math.max(0, Math.ceil((EX.end - Date.now()) / 1000)))}</b></span><a class="btn acc sm" href="#ujian-${EX.mk}-${EX.jenis}">Lanjutkan tryout</a></div>` : ''}
-      ${pend ? `<div class="banner"><span>Pengajuan naik ke semester ${pend.ke} sedang ditinjau Admin.</span><a class="btn line sm" href="#profil-semester">Lihat pengajuan</a></div>` : ''}
-      ${fiturHTML(mks)}
-      <div class="grid-dash"><div>
-        <div class="sechead"><h2>Mata kuliah semester ${ME.semester}</h2><span class="small muted">${mks.length} mata kuliah · ${mks.reduce((x, m) => x + m.sks, 0)} SKS</span></div>
-        ${mks.length ? `<div class="mkgrid">${mks.map(mkCard).join('')}</div>` : '<div class="empty">Belum ada mata kuliah untuk prodi dan semester kamu. Admin akan menambahkannya.</div>'}
-      </div><aside class="side">
-        ${jadwalCard()}
-        <div class="card"><h3>Ringkasan semester</h3><div style="display:flex;gap:16px;align-items:center;margin-top:12px"><div class="ring" style="--p:${pct}"><b>${pct}%</b></div><p class="small muted">${tot.s} dari ${tot.n} pertemuan selesai di semester ${ME.semester}.</p></div>
-          <div class="stats"><div><b>${mks.length}</b><span>mata kuliah</span></div><div><b>${tot.d}</b><span>sedang dipelajari</span></div><div><b>${D.targets.filter(t => targetState(t).done).length}/${D.targets.length}</b><span>target tercapai</span></div><div><b>${ME.semester}</b><span>semester aktif</span></div></div>
-          <a class="btn line" href="#laporan" style="width:100%;margin-top:12px">Lihat laporan & unduh PDF</a></div>
-        ${lm ? `<div class="card"><h3>Terakhir dipelajari</h3><p class="small muted" style="margin-top:6px">${esc(lm.nama)}</p><p style="font-weight:700;margin-top:2px">${esc(labelL(lp))} · ${esc(ptTitle(lp))}</p><a class="btn pri sm" style="margin-top:10px" href="#mk-${lm.id}-p${lp.urutan}">Lanjutkan</a></div>` : ''}
-        <div class="card"><div class="sechead" style="margin:0 0 10px"><h3>Target belajar</h3><a class="small" href="#target">Kelola</a></div>
-          ${tg.length ? `<div class="tlist">${tg.map(({t, s}) => `<div class="titem"><div class="r"><b class="small">${esc(t.judul)}</b>${tPill(s)}</div><div class="bar"><i style="width:${s.pct}%"></i></div><span class="tiny muted">${daysTxt(s)}</span></div>`).join('')}</div>` : '<p class="small muted">Belum ada target. Buat target agar belajarmu terarah.</p>'}
-          <a class="btn line sm" href="#target" style="margin-top:10px">+ Target baru</a></div>
-      </aside></div></div>`;
-  const q = $('q'), res = $('qres');
-  q.addEventListener('input', () => {
-    const s = q.value.trim().toLowerCase(); if (s.length < 2) { res.hidden = true; return; }
-    const hits = [];
-    mks.forEach(m => { if ((m.nama + ' ' + m.kode).toLowerCase().includes(s)) hits.push(`<a href="#mk-${m.id}"><b>${esc(m.nama)}</b> <span class="small muted">${esc(m.kode)}</span></a>`);
-      ptOf(m.id).forEach(p => { if ((p.judul + ' ' + p.ringkasan).toLowerCase().includes(s)) hits.push(`<a href="#mk-${m.id}-p${p.urutan}">${esc(ptTitle(p))} <span class="small muted">· ${esc(labelL(p))} · ${esc(m.nama)}</span></a>`); }); });
-    res.innerHTML = hits.slice(0, 10).join('') || '<p class="small muted" style="padding:10px 12px">Tidak ditemukan di semester ini.</p>'; res.hidden = false;
-  });
-  q.addEventListener('keydown', e => { if (e.key === 'Escape') { res.hidden = true; } if (e.key === 'ArrowDown') { const f = res.querySelector('a'); if (f) { e.preventDefault(); f.focus(); } } });
-  document.addEventListener('click', e => { if (!e.target.closest('.searchcard')) res.hidden = true; }, {once: true});
+      ${EX ? `<div class="banner"><span>Tryout ${JEN[EX.jenis]} ${esc(mkById(EX.mk)?.nama)} sedang berjalan · sisa <b data-left>${mmss(Math.max(0, Math.ceil((EX.end - Date.now()) / 1000)))}</b></span><a class="btn acc sm" href="#ujian-${EX.mk}-${EX.jenis}">Lanjutkan tryout</a></div>` : ''}
+      ${pend ? '<a class="btn line sm" href="#profil-semester">Lihat pengajuan semester</a>' : ''}
+      ${fiturHTML()}
+    </div>`;
 }
-function fiturHTML(mks) {
-  const L = latGet(), ids = new Set(mks.map(m => m.id)), bank = (D.bank || []).filter(b => { const p = ptById(b.pertemuan_id); return p && ids.has(p.mk_id); });
-  const coba = bank.filter(b => L[b.id]).length, nx = nextSessions(1)[0], tg = D.targets.map(targetState);
-  const best = j => { const xs = (D.tryout || []).filter(t => t.jenis === j && ids.has(t.mk_id)).map(t => +t.skor); return xs.length ? 'Terbaik ' + fmtSkor(Math.max(...xs)) : CAK[j]; };
-  const T = [['aikamera', 'ai', 'AI Kamera', 'Foto soal, dapat jawaban'], ['banksoal', 'bank', 'Bank soal', `${bank.length} soal · ${coba} dicoba`], ['tryout-uts', 'uts', 'Tryout UTS', best('uts')], ['tryout-uas', 'uas', 'Tryout UAS', best('uas')],
-    ['jadwal', 'jadwal', 'Jadwal belajar', nx ? `${relDay(nx.d)}, ${jamTxt(nx.j.mulai)}` : 'Atur waktu belajar'], ['target', 'target', 'Target belajar', `${tg.filter(x => x.done).length}/${tg.length} tercapai`], ['laporan', 'laporan', 'Laporan', 'Unduh PDF semester']];
-  return `<section aria-labelledby="ftH" style="margin-bottom:26px"><div class="sechead"><h2 id="ftH">Fitur belajar</h2></div><div class="ftiles">${T.map(([h, k, t, s], i) => `<a class="ftile" href="#${h}" style="animation-delay:${i * 40}ms"><span class="fi" style="background:${KCOL[k]}">${IC[k]}</span><b>${t}</b><span>${esc(s)}</span></a>`).join('')}</div></section>`;
+function fiturHTML() {
+  const features = [
+    ['aikamera', 'ai', 'Bahas soal'], ['banksoal', 'bank', 'Bank soal'],
+    ['tryout-uts', 'uts', 'Tryout UTS'], ['tryout-uas', 'uas', 'Tryout UAS'],
+    ['jadwal', 'jadwal', 'Jadwal belajar'], ['target', 'target', 'Target belajar'],
+    ['laporan', 'laporan', 'Laporan']
+  ];
+  return `<section aria-labelledby="ftH"><div class="sechead"><h2 id="ftH">Fitur belajar</h2><a class="btn line sm" href="#matakuliah">Buka Mata Kuliah</a></div>
+    <div class="ftiles">${features.map(([route, icon, name]) => `<a class="ftile" href="#${route}"><span class="fi" style="background:${KCOL[icon]}">${IC[icon]}</span><b>${name}</b></a>`).join('')}</div></section>`;
 }
 function jadwalCard() {
   const nx = nextSessions(3), now = new Date();
@@ -340,9 +364,29 @@ function jadwalCard() {
 }
 function pMatakuliah() {
   const mks = curMk();
-  $('mPage').innerHTML = `<div class="wrap page"><div class="sechead"><div><h1>Mata kuliah</h1><p class="muted" style="margin-top:6px">Semester ${ME.semester} · ${esc(akad(ME.prodi_id).prodi)}. Mata kuliah semester lain terbuka setelah pengajuan semester disetujui Admin.</p></div></div>
-    <div class="legend" style="margin-bottom:14px"><span><i style="background:var(--done)"></i>Selesai</span><span><i style="background:var(--doing)"></i>Sedang dipelajari</span><span><i></i>Belum</span><span><i style="outline:1.5px solid var(--muted)"></i>UTS / UAS</span></div>
-    ${mks.length ? `<div class="mkgrid">${mks.map(mkCard).join('')}</div>` : '<div class="empty">Belum ada mata kuliah untuk semester ini.</div>'}</div>`;
+  $('mPage').innerHTML = `<div class="wrap page"><div class="sechead"><h1>Mata Kuliah</h1></div>
+    ${mks.length ? `<label class="field">Cari materi kuliah<input type="search" id="courseQuery" placeholder="Cari mata kuliah atau topik…" autocomplete="off"></label>
+    <div id="courseMatches" class="plist2" aria-live="polite" hidden></div>
+    <div id="courseList" class="mkgrid">${mks.map(mkCard).join('')}</div>` : '<div class="empty">Belum ada mata kuliah untuk semester ini.</div>'}</div>`;
+  $('courseQuery')?.addEventListener('input', event => {
+    const query = event.target.value.trim().toLowerCase();
+    const results = $('courseMatches');
+    results.hidden = !query;
+    $('courseList').hidden = !!query;
+    if (!query) return;
+    const hits = [];
+    for (const course of mks) {
+      if (`${course.nama} ${course.kode}`.toLowerCase().includes(query)) {
+        hits.push(`<a class="btn line sm" href="#mk-${course.id}">${esc(course.nama)}</a>`);
+      }
+      for (const meeting of ptOf(course.id)) {
+        if ([meeting.judul, meeting.ringkasan, meeting.teori, meeting.rumus].join(' ').toLowerCase().includes(query)) {
+          hits.push(`<a class="btn line sm" href="#mk-${course.id}-p${meeting.urutan}">${esc(course.nama)} · ${esc(ptTitle(meeting))}</a>`);
+        }
+      }
+    }
+    results.innerHTML = hits.slice(0, 25).join('') || '<p class="muted small">Materi tidak ditemukan.</p>';
+  });
 }
 
 /* ---------- halaman mata kuliah: video di atas, materi per pertemuan ---------- */
@@ -355,13 +399,13 @@ function playerHTML(v) {
   return `<div class="vph"><div><b>Tautan video tidak valid</b></div></div>`;
 }
 function notesPanel(lesson, video) {
-  const {formulas, theory} = KognixNotes.material(lesson);
+  const {formulas, theory} = window.KognixNotes?.material(lesson) || {formulas: lines(lesson.rumus), theory: lines(lesson.teori || lesson.ringkasan)};
   const list = (items, fallback) => items.length ? `<ul>${items.map(item => `<li>${esc(item)}</li>`).join('')}</ul>` : `<p class="muted small">${fallback}</p>`;
   return `<section aria-labelledby="studySummary" style="margin-top:20px"><h3 id="studySummary">Rumus &amp; teori</h3>
     <h4 style="margin-top:10px">Rumus</h4>${list(formulas, 'Belum ada rumus tertulis untuk pertemuan ini.')}
     <h4 style="margin-top:10px">Teori</h4>${list(theory, 'Belum ada teori yang ditambahkan untuk pertemuan ini.')}
     </section>
-    ${video ? `<section aria-labelledby="notesTitle" style="margin-top:24px">
+    ${video && window.KognixNotes ? `<section aria-labelledby="notesTitle" style="margin-top:24px">
       <h3 id="notesTitle">Catatan dari video</h3>
       <p class="small muted">${esc(video.judul)} · Rangkuman dibuat di browser dari transkrip.</p>
       <label class="field">Transkrip video<textarea id="studyTranscript" maxlength="80000" rows="5" placeholder="Tempel transkrip video di sini.">${esc(video.transkrip || '')}</textarea></label>
@@ -377,7 +421,7 @@ function notesPanel(lesson, video) {
 }
 
 function bindNotes(lesson, video) {
-  if (!video) return;
+  if (!video || !window.KognixNotes) return;
   const source = $('studyTranscript'), draft = $('studyDraft'), output = $('studyOutput'), notice = $('studyNotice');
   const key = `kognix-notes:${ME.id}:${lesson.id}:${video.id}`;
   const save = () => {
@@ -431,6 +475,10 @@ function pMK(id, urutan) {
     $('mPage').innerHTML = `<div class="wrap page"><div class="empty">Mata kuliah ini tidak tersedia untuk semester kamu saat ini.<br><a class="btn line sm" style="margin-top:12px" href="#matakuliah">Kembali ke daftar</a></div></div>`; return;
   }
   const ps = ptOf(id), cur = ps.find(p => p.urutan === urutan) || nextPt(id) || ps[0];
+  if (!cur) {
+    $('mPage').innerHTML = `<div class="wrap page"><nav class="crumb"><a href="#matakuliah">Mata Kuliah</a></nav><h1>${esc(m.nama)}</h1><p class="empty">Materi pertemuan belum tersedia.</p></div>`;
+    return;
+  }
   const vids = D.vid.filter(v => ps.some(p => p.id === v.pertemuan_id)).sort((a, b) => ps.find(p => p.id === a.pertemuan_id).urutan - ps.find(p => p.id === b.pertemuan_id).urutan || a.urutan - b.urutan);
   const curV = vids.find(v => v.id === curVid && v.pertemuan_id === cur.id) || vids.find(v => v.pertemuan_id === cur.id) || null;
   curVid = curV ? curV.id : null;
@@ -485,7 +533,7 @@ function pTarget() {
   const mks = curMk(), list = D.targets.map(t => ({t, s: targetState(t)})).filter(({s}) => tFilter === 'semua' || (tFilter === 'berjalan' ? !s.done : s.done))
     .sort((x, y) => (x.s.done - y.s.done) || ((x.s.days ?? 999) - (y.s.days ?? 999)));
   const e = tEdit === 'baru' ? {judul: '', mk_id: null, jumlah_pertemuan: null, tenggat: '', catatan: ''} : D.targets.find(t => t.id === tEdit);
-  $('mPage').innerHTML = `<div class="wrap page"><div class="sechead"><div><h1>Target belajar</h1><p class="muted" style="margin-top:6px">Target yang terhubung ke mata kuliah terpantau otomatis dari pertemuan yang kamu tandai selesai.</p></div><button class="btn pri" id="tNew">+ Target baru</button></div>
+  $('mPage').innerHTML = `<div class="wrap page"><div class="sechead"><div><h1>Target Belajar</h1><p class="muted" style="margin-top:6px">Target yang terhubung ke mata kuliah terpantau otomatis dari pertemuan yang kamu tandai selesai.</p></div><button class="btn pri" id="tNew">+ Target baru</button></div>
     ${e ? `<form class="card stack" id="tForm" novalidate style="margin-bottom:18px"><h2>${tEdit === 'baru' ? 'Target baru' : 'Ubah target'}</h2><div class="fgrid">
       <label class="field full">Judul target<input type="text" id="t_judul" maxlength="120" value="${esc(e.judul)}" placeholder="Contoh: Tuntaskan materi sebelum UTS" required></label>
       <label class="field">Mata kuliah <span class="hint">opsional</span><select id="t_mk"><option value="">Tidak terkait mata kuliah</option>${mks.map(m => `<option value="${m.id}" ${m.id === e.mk_id ? 'selected' : ''}>${esc(m.kode)} · ${esc(m.nama)}</option>`).join('')}</select></label>
@@ -548,7 +596,7 @@ function pLaporan() {
   const sems = [...new Set(D.mk.filter(m => m.prodi_id === ME.prodi_id && m.semester <= ME.semester).map(m => m.semester))].sort((a, b) => b - a);
   if (!sems.includes(lapSem)) lapSem = sems[0] || ME.semester;
   const rows = semesterRows(ME.id, ME.prodi_id, lapSem), tot = rows.reduce((x, r) => (x.s += r.st.s, x.n += r.st.n, x.d += r.st.d, x), {s: 0, n: 0, d: 0});
-  $('mPage').innerHTML = `<div class="wrap page"><div class="sechead"><div><h1>Laporan pencapaian</h1><p class="muted" style="margin-top:6px">Status setiap pertemuan, nilai ujian bila sudah diisi Admin, dan ringkasan per semester.</p></div>
+  $('mPage').innerHTML = `<div class="wrap page"><div class="sechead"><div><h1>Progres Kuliah</h1><p class="muted" style="margin-top:6px">Status setiap pertemuan, nilai ujian bila sudah diisi Admin, dan ringkasan per semester.</p></div>
     <div style="display:flex;gap:10px;align-items:end;flex-wrap:wrap"><label class="field" style="min-width:160px">Semester<select id="lapSem">${sems.map(s => `<option value="${s}" ${s === lapSem ? 'selected' : ''}>Semester ${s}${s === ME.semester ? ' (aktif)' : ''}</option>`).join('')}</select></label><button class="btn acc" id="pdfBtn">Unduh laporan PDF</button></div></div>
     <div class="kpi" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:16px">${[[rows.length, 'mata kuliah'], [rows.reduce((x, r) => x + r.m.sks, 0), 'SKS'], [`${tot.s}/${tot.n}`, 'pertemuan selesai'], [(tot.n ? Math.round(tot.s / tot.n * 100) : 0) + '%', 'rata-rata progres']].map(([b, s]) => `<div class="card" style="padding:14px 16px"><b style="font-size:24px">${b}</b><div class="small muted">${s}</div></div>`).join('')}</div>
     <div class="card"><div class="legend" style="margin-bottom:10px"><span><i style="background:var(--done)"></i>Selesai</span><span><i style="background:var(--doing)"></i>Sedang</span><span><i></i>Belum</span></div>${matrix(ME.id, rows)}</div>
@@ -663,7 +711,7 @@ async function fillFotos(root) { for (const img of root.querySelectorAll('img[da
 const drafts = {};
 function soalSection(cur) {
   const qs = soalOf(cur.id); if (!qs.length) return '';
-  return `<h3 style="margin-top:20px">Soal latihan</h3><p class="small muted">Jawab dengan mengetik, memotret jawaban tulisan tangan, atau keduanya. Jawaban bisa diubah sampai dinilai. Butuh bantuan? Foto soalnya ke <a href="#aikamera-${cur.mk_id}">AI Kamera</a>.</p>
+  return `<h3 style="margin-top:20px">Soal latihan</h3><p class="small muted">Jawab dengan mengetik, memotret jawaban tulisan tangan, atau keduanya. Jawaban bisa diubah sampai dinilai. Butuh bantuan? Foto soalnya ke <a href="#aikamera-${cur.mk_id}">Bahas soal</a>.</p>
     ${qs.map((q, i) => { const j = jawabOf(ME.id, q.id), d = drafts[q.id] || {};
       const head = `<div class="q">${qs.length > 1 ? `${i + 1}. ` : ''}${esc(q.pertanyaan)}</div>${q.petunjuk ? `<div class="small muted">${esc(q.petunjuk)}</div>` : ''}`;
       if (j && !d.edit) return `<div class="soal" data-soal="${q.id}">${head}
@@ -793,7 +841,7 @@ function pProfil(tab) {
         }
         ok(await sb.rpc('ubah_profil', {p_nama: nama, p_nim: nim, p_angkatan: ang, p_hp: hp, p_bio: bio, p_avatar: avatar}));
         Object.assign(ME, {nama, nim, angkatan: ang, hp, bio, avatar_url: avatar}); avDraft = null;
-        $('mAv').innerHTML = avHTML(ME); $('mNama').textContent = ME.nama; $('mNim').textContent = `${ME.nim} · Smt ${ME.semester}`;
+        $('mAv').innerHTML = avHTML(ME); $('mNama').textContent = ME.nama;
         toast('Profil tersimpan.'); go('profil');
       } catch (ex) { er.textContent = friendly(ex); btn.disabled = false; btn.textContent = 'Simpan profil'; }
     });
@@ -913,7 +961,7 @@ function pBank(mkParam, ptParam) {
   const pts = BK.mk ? ptOf(+BK.mk).filter(p => bankOfPt(p.id).length) : [];
   const sel = (id, lab, opts, v) => `<label>${lab}<select id="${id}">${opts.map(([k, t]) => `<option value="${k}" ${String(v) === String(k) ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></label>`;
   $('mPage').innerHTML = `<div class="wrap page">${crumb('Bank soal')}
-    <div class="sechead" style="margin-top:8px"><div><h1>Bank soal</h1><p class="muted" style="margin-top:6px">Latihan pilihan ganda per pertemuan, lengkap dengan pembahasan. Soal yang sama dipakai untuk <a href="#tryout">tryout UTS dan UAS</a>.</p></div></div>
+    <div class="sechead" style="margin-top:8px"><div><h1>Latihan Soal</h1><p class="muted" style="margin-top:6px">Latihan pilihan ganda per pertemuan, lengkap dengan pembahasan. Soal yang sama dipakai untuk <a href="#tryout">tryout UTS dan UAS</a>.</p></div></div>
     <div class="stats" id="bkStats" style="grid-template-columns:repeat(auto-fit,minmax(140px,1fr));margin:0 0 16px">${bkStats(base, L)}</div>
     <div class="afil bfil">${sel('bkMk', 'Mata kuliah', [['', 'Semua mata kuliah'], ...mks.map(m => [m.id, `${m.kode} · ${m.nama}${m.semester !== ME.semester ? ` (smt ${m.semester})` : ''}`])], BK.mk)}
       ${sel('bkCak', 'Cakupan', [['', 'Semua'], ['uts', 'UTS · pertemuan 1–7'], ['uas', 'UAS · pertemuan 8–14']], BK.cak)}
@@ -1077,7 +1125,7 @@ function pJadwal() {
   const now = new Date(), nx = nextSessions(4), ns = notifState();
   const sun = days[6], rng = mon.getMonth() === sun.getMonth() ? `${mon.getDate()}–${sun.getDate()} ${BULAN[sun.getMonth()]} ${sun.getFullYear()}` : `${mon.getDate()} ${BULAN[mon.getMonth()]} – ${fmtD(sun)}`;
   $('mPage').innerHTML = `<div class="wrap page">${crumb('Jadwal belajar')}
-    <div class="sechead" style="margin-top:8px"><div><h1>Jadwal belajar</h1><p class="muted" style="margin-top:6px">Atur waktu belajar rutin atau sekali jalan, lalu dapatkan pengingat sebelum mulai.</p></div>
+    <div class="sechead" style="margin-top:8px"><div><h1>Agenda Belajar</h1><p class="muted" style="margin-top:6px">Atur waktu belajar rutin atau sekali jalan, lalu dapatkan pengingat sebelum mulai.</p></div>
       <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn line sm" id="jdIcs">Tambahkan ke kalender HP (.ics)</button><button type="button" class="btn pri sm" id="jdAdd">+ Tambah jadwal</button></div></div>
     <div class="nstat ${ns.cls}"><span>${IC.bell}</span><p class="small">${ns.txt}</p>${ns.btn ? '<button type="button" class="btn acc sm" id="jdNotif">Aktifkan notifikasi</button>' : '<a class="small" href="#pengaturan">Atur notifikasi</a>'}</div>
     <div class="weekbar"><button type="button" class="btn line sm" id="jdPrev" aria-label="Minggu sebelumnya">‹</button><b>${rng}</b><button type="button" class="btn line sm" id="jdNext" aria-label="Minggu berikutnya">›</button>${JW ? '<button type="button" class="btn ghost sm" id="jdNow">Minggu ini</button>' : ''}</div>
@@ -1238,7 +1286,7 @@ setInterval(() => {
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
 if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', e => { if (e.data && typeof e.data.kognixHash === 'string' && /^[\w-]*$/.test(e.data.kognixHash)) location.hash = e.data.kognixHash; });
 
-/* ---------- AI Kamera: foto soal tugas, AI menuliskan penyelesaiannya ---------- */
+/* ---------- Bahas soal: foto soal tugas, AI menuliskan penyelesaiannya ---------- */
 const localAIKey = () => 'kognix-camera:' + ME.id;
 const localAIHistory = () => {
   try { return JSON.parse(localStorage.getItem(localAIKey()) || '[]'); } catch { return []; }
@@ -1273,19 +1321,19 @@ async function fillAiFotos(root) {
 }
 function aiResult(h) {
   const m = h.mk_id && mkById(h.mk_id);
-  return `<div class="sechead" style="margin:0 0 10px"><div><h2>Jawaban AI</h2><p class="tiny muted" style="margin-top:4px">${fmtDT(h.created_at)}${m ? ` · ${esc(m.kode)} ${esc(m.nama)}` : ''}</p></div>
+  return `<div class="sechead" style="margin:0 0 10px"><div><h2>Pembahasan soal</h2><p class="tiny muted" style="margin-top:4px">${fmtDT(h.created_at)}${m ? ` · ${esc(m.kode)} ${esc(m.nama)}` : ''}</p></div>
       <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn line sm" id="aiCopy">Salin jawaban</button><button type="button" class="btn ghost sm" id="aiNew">Soal baru</button></div></div>
     ${h.foto_path ? `<details class="aiq"><summary class="small">Lihat foto soal</summary><img data-aifoto="${esc(h.foto_path)}" alt="Foto soal"></details>` : ''}
     ${h.pertanyaan ? `<p class="small muted" style="margin-bottom:8px"><b>Catatanmu:</b> ${esc(h.pertanyaan)}</p>` : ''}
     <div class="aiout">${mdLite(h.jawaban)}</div>
-    <p class="tiny muted" style="margin-top:14px">AI bisa keliru membaca foto atau menghitung. Cocokkan dengan materi kuliah sebelum dipakai.</p>`;
+    <p class="tiny muted" style="margin-top:14px">Periksa angka, simbol, dan satuan dari foto. Cocokkan dengan materi kuliah sebelum dipakai.</p>`;
 }
 function pAI(mkParam) {
   if (mkParam) AIK.mk = String(mkParam);
   const mks = curMk(), hist = [...localAIHistory(), ...(D.ai || [])], cur = AIK.cur && hist.find(x => x.id === AIK.cur);
-  const sk = '<div class="aiwait"><span class="spin big"></span><b>AI sedang membaca dan mengerjakan soal…</b><span class="small muted">Biasanya selesai dalam beberapa detik.</span></div>' + [90, 70, 82, 60, 76].map(w => `<div class="sk" style="width:${w}%"></div>`).join('');
-  $('mPage').innerHTML = `<div class="wrap page">${crumb('AI Kamera')}
-    <div class="sechead" style="margin-top:8px"><div><h1>AI Kamera</h1><p class="muted" style="margin-top:6px">Foto soal tugas kuliahmu. AI membaca soalnya, lalu menuliskan konsep, langkah penyelesaian, dan jawaban akhir.</p></div></div>
+  const sk = '<div class="aiwait"><span class="spin big"></span><b>Sedang memproses soal…</b><span class="small muted">Biasanya selesai dalam beberapa detik.</span></div>' + [90, 70, 82, 60, 76].map(w => `<div class="sk" style="width:${w}%"></div>`).join('');
+  $('mPage').innerHTML = `<div class="wrap page">${crumb('Bahas soal')}
+    <div class="sechead" style="margin-top:8px"><div><h1>Bahas soal</h1><p class="muted" style="margin-top:6px">Baca soal dari foto atau ketik soal untuk melihat pembahasannya.</p></div></div>
     <div class="banner"><span>Model Kognix memproses foto cetak di perangkat ini. Periksa teks hasil baca sebelum menghitung. Riwayat baru tersimpan di browser ini.</span></div>
     <div class="aigrid"><section class="card aiform" aria-labelledby="aiH"><h2 id="aiH">Soal</h2>
       <div>${AIK.url ? `<img class="aiprev" src="${AIK.url}" alt="Foto soal yang akan dibaca"><div class="shot"><button type="button" class="btn line sm" id="aiRetake" ${AIK.busy ? 'disabled' : ''}>Ganti foto</button><button type="button" class="btn ghost sm" id="aiRm" style="color:var(--bad)" ${AIK.busy ? 'disabled' : ''}>Hapus foto</button></div>`
@@ -1293,11 +1341,11 @@ function pAI(mkParam) {
       <label class="field">Mata kuliah <span class="hint">opsional, untuk menandai riwayat</span><select id="aiMk"><option value="">Tidak spesifik</option>${mks.map(m => `<option value="${m.id}" ${String(m.id) === AIK.mk ? 'selected' : ''}>${esc(m.kode)} · ${esc(m.nama)}</option>`).join('')}</select></label>
       <label class="field">Teks soal <span class="hint">Periksa angka, simbol, dan satuannya setelah foto dibaca.</span><textarea id="aiTeks" maxlength="2000" placeholder="Contoh: 2x + 5 = 17. Kamu juga bisa mengetik soal tanpa foto.">${esc(AIK.teks)}</textarea></label>
       <p class="err" id="aiErr" aria-live="polite">${esc(AIK.err)}</p>
-      <button type="button" class="btn pri" id="aiGo" style="width:100%" ${AIK.busy ? 'disabled' : ''}>${AIK.busy ? '<span class="spin"></span>AI sedang mengerjakan…' : AIK.blob && AIK.reviewedBlob !== AIK.blob ? 'Baca foto' : 'Hitung dan bahas'}</button></section>
+      <button type="button" class="btn pri" id="aiGo" style="width:100%" ${AIK.busy ? 'disabled' : ''}>${AIK.busy ? '<span class="spin"></span>Sedang memproses…' : AIK.blob && AIK.reviewedBlob !== AIK.blob ? 'Baca foto' : 'Hitung dan bahas'}</button></section>
     <section class="card aires" id="aiRes" aria-live="polite" aria-busy="${AIK.busy}">${AIK.busy ? sk : cur ? aiResult(cur) : `<div class="aiempty">${IC.ai}<b>Jawaban akan muncul di sini</b><p class="small muted">Baca foto atau ketik soalnya, lalu tekan <b>Hitung dan bahas</b>.</p></div>`}</section></div>
-    <h2 style="margin:28px 0 12px">Riwayat AI Kamera</h2>
+    <h2 style="margin:28px 0 12px">Riwayat pembahasan</h2>
     ${hist.length ? `<div class="aihist">${hist.map(h => { const m = h.mk_id && mkById(h.mk_id); return `<article class="aih ${h.id === AIK.cur ? 'on' : ''}"><button type="button" class="aiopen" data-aio="${h.id}">${h.foto_path ? `<img data-aifoto="${esc(h.foto_path)}" alt="">` : `<span class="aiic">${IC.ai}</span>`}<span style="min-width:0"><b>${esc(judulAI(h))}</b><span class="tiny muted">${fmtDT(h.created_at)}${m ? ' · ' + esc(m.kode) : ''}</span></span></button><button type="button" class="ab dang" data-aidel="${h.id}">Hapus</button></article>`; }).join('')}</div>`
-      : '<div class="empty">Belum ada riwayat. Pertanyaan yang sudah dijawab AI tersimpan di sini.</div>'}</div>`;
+      : '<div class="empty">Belum ada riwayat. Soal yang telah dibahas akan muncul di sini.</div>'}</div>`;
   AIK.err = '';
   const root = $('mPage').firstElementChild;
   const setBlob = b => { if (!b) return; if (!/^image\//.test(b.type || 'image/jpeg')) { AIK.err = 'Pilih file gambar (JPG/PNG).'; pAI(); return; } if (AIK.url) URL.revokeObjectURL(AIK.url); AIK.blob = b; AIK.reviewedBlob = null; AIK.url = URL.createObjectURL(b); pAI(); };
@@ -1394,7 +1442,7 @@ const head = (t, acts = '') => `<div class="ahead"><h1>${t}</h1><div style="disp
 
 function aRingkasan() {
   const mhs = D.profiles.filter(p => p.role === 'mahasiswa'), pend = D.req.filter(r => r.status === 'menunggu');
-  $('aMain').innerHTML = head('Ringkasan') + `<div class="kpi">${[[mhs.length, 'mahasiswa terdaftar'], [D.mk.length, 'mata kuliah'], [D.vid.length, 'video pembelajaran'], [pend.length, 'pengajuan menunggu'], [D.jaw.filter(j => j.status === 'dikirim').length, 'jawaban perlu dinilai'], [D.bank.length, 'soal di bank soal'], [D.tryout.length, 'tryout dikerjakan'], [D.aiCount, 'pertanyaan AI Kamera']].map(([b, s]) => `<div><b>${b}</b><span>${s}</span></div>`).join('')}</div>
+  $('aMain').innerHTML = head('Ringkasan') + `<div class="kpi">${[[mhs.length, 'mahasiswa terdaftar'], [D.mk.length, 'mata kuliah'], [D.vid.length, 'video pembelajaran'], [pend.length, 'pengajuan menunggu'], [D.jaw.filter(j => j.status === 'dikirim').length, 'jawaban perlu dinilai'], [D.bank.length, 'soal di bank soal'], [D.tryout.length, 'tryout dikerjakan'], [D.aiCount, 'pertanyaan Bahas soal']].map(([b, s]) => `<div><b>${b}</b><span>${s}</span></div>`).join('')}</div>
     <h2 style="font-size:15px;margin:16px 0 8px">Pengajuan semester menunggu keputusan</h2>
     <div class="tbl">${pend.length ? `<table><thead><tr><th>Mahasiswa</th><th>Prodi</th><th>Perubahan</th><th>Diajukan</th><th></th></tr></thead><tbody>${pend.map(r => { const p = D.profiles.find(x => x.id === r.user_id) || {}; return `<tr><td><b>${esc(p.nama)}</b><div class="tiny muted">${esc(p.nim)}</div></td><td>${esc(akad(p.prodi_id).prodi)}</td><td>Smt ${r.dari} → ${r.ke}</td><td>${fmtD(r.created_at)}</td><td class="acts"><button class="ab pri" data-rq="${r.id}">Tinjau</button></td></tr>`; }).join('')}</tbody></table>` : '<p class="empty" style="border:0">Tidak ada pengajuan yang menunggu.</p>'}</div>
     <h2 style="font-size:15px;margin:18px 0 8px">Per program studi</h2>
@@ -1739,6 +1787,13 @@ if (!ONLINE) {
   $('demoNote').hidden = false;
   $('demoReset').addEventListener('click', () => { window.KognixDemo.reset(); location.hash = ''; location.reload(); });
 }
-sb.auth.onAuthStateChange(ev => { if (ev === 'SIGNED_OUT' && ME) { ME = null; renderAuth(); show('auth'); } });
+sb.auth.onAuthStateChange(ev => {
+  if (ev === 'PASSWORD_RECOVERY') {
+    recoveringPassword = true;
+    renderPasswordReset();
+  } else if (ev === 'SIGNED_OUT' && ME && !recoveringPassword) {
+    ME = null; renderAuth(); show('auth');
+  }
+});
 boot();
 }

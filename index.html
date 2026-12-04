@@ -7,13 +7,13 @@
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 /* VOICE student side: bright, encouraging study planner; admin side: quiet, dense registrar's console
    IDEA a semester study planner: one card per course, sixteen meeting cells that fill up like a stamp card
    PICTURE the course cards with their 16-cell meeting strip, and on the course page the video player above the meeting list
    COLOUR red-white with a yellow-to-orange accent: crimson #a4161a into #c9302c, warm white #fbf8f4 cards, #fbbf24 to #f97316 for highlights and "in progress"; dark theme is the same at night
-   TYPE Plus Jakarta Sans for everything readable, Fredoka only for the Kognix wordmark
+   TYPE Poppins
    LAYOUT student: gradient band with greeting + search, course grid left, semester summary and targets right; admin: top bar, side menu, filters, table, side drawer */
 :root{color-scheme:light dark;
 --bg:light-dark(#fbf8f4,#160d0d);--card:light-dark(#ffffff,#1f1414);--ink:light-dark(#2a1212,#f6efe9);--muted:light-dark(#6f5a55,#c4b2ab);
@@ -23,7 +23,7 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:80px}
-body{margin:0;background:var(--bg);color:var(--ink);font:15.5px/1.6 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:15.5px/1.6 "Poppins",system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3,h4{margin:0;line-height:1.15;letter-spacing:-.015em;text-wrap:balance;font-weight:800}
 h1{font-size:clamp(26px,3.4vw,36px)}h2{font-size:clamp(20px,2.2vw,24px)}h3{font-size:17px;font-weight:700}
 p{margin:0}
@@ -66,7 +66,7 @@ textarea{min-height:90px;resize:vertical;line-height:1.5}
 /* ---------- auth ---------- */
 .auth{min-height:100vh;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 .astory{background:linear-gradient(140deg,#5e0b0e,#a4161a 60%,#c9302c);border-right:5px solid;border-image:linear-gradient(180deg,#fbbf24,#f97316) 1;color:#fff;padding:clamp(28px,5vw,60px);display:flex;flex-direction:column;gap:28px;justify-content:space-between;position:relative;overflow:hidden}
-.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font:600 21px Fredoka,sans-serif;white-space:nowrap}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font:600 21px "Poppins",system-ui,sans-serif;white-space:nowrap}
 .brand b{color:#ffc247;font-weight:600}
 .astory h1{font-size:clamp(30px,3.8vw,44px);max-width:14ch}
 .astory .lead{color:#f6dcd6;font-size:16.5px;max-width:44ch;margin-top:12px}
@@ -440,7 +440,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:now
     <nav class="nav" id="mNav" aria-label="Menu mahasiswa">
       <a href="#beranda" data-p="beranda">Beranda</a><a href="#matakuliah" data-p="matakuliah">Mata kuliah</a>
     </nav>
-    <div class="me"><button class="btn line sm icon" type="button" data-theme-toggle></button><span class="nwrap"><button class="btn line sm icon" type="button" id="bell" aria-label="Notifikasi" aria-haspopup="dialog" aria-expanded="false" aria-controls="nPanel"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9a6 6 0 1 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9"/><path d="M10 20a2 2 0 0 0 4 0"/></svg></button><span class="nbadge" id="nBadge" hidden></span><div class="npanel" id="nPanel" hidden role="dialog" aria-label="Notifikasi"></div></span><a class="av" id="mAv" href="#profil" aria-label="Buka profil"></a><span class="who"><b id="mNama"></b><span class="muted" id="mNim"></span></span><button class="btn line sm" data-logout>Keluar</button></div>
+    <div class="me"><button class="btn line sm icon" type="button" data-theme-toggle></button><span class="nwrap"><button class="btn line sm icon" type="button" id="bell" aria-label="Notifikasi" aria-haspopup="dialog" aria-expanded="false" aria-controls="nPanel"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9a6 6 0 1 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9"/><path d="M10 20a2 2 0 0 0 4 0"/></svg></button><span class="nbadge" id="nBadge" hidden></span><div class="npanel" id="nPanel" hidden role="dialog" aria-label="Notifikasi"></div></span><a class="av" id="mAv" href="#profil" aria-label="Buka profil"></a><span class="who"><b id="mNama"></b></span><button class="btn line sm" data-logout>Keluar</button></div>
   </div></header>
   <main id="mPage"></main>
 </div>
@@ -471,6 +471,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:now
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.1/dist/umd/supabase.js"></script>
 <script src="config.js"></script>
 <script src="data.js"></script>
+<script src="kurikulum-dasar.js"></script>
 <script src="demo-backend.js"></script>
 <script src="ai-local/camera.js"></script>
 <script src="ai-local/notes.js"></script>

@@ -122,3 +122,29 @@ sudah ditambahkan di `supabase-setup.sql`.
 - Catatan memilih kalimat penting dari transkrip dan melampirkan rumus dan
   teori dari materi. Proses berjalan di browser dan tidak memakai API AI.
 - Catatan bisa diedit, disalin, atau diunduh. Draf disimpan di browser ini.
+
+## Kurikulum bersama semester 1 dan 2
+
+Materi untuk setiap prodi di Fakultas Teknik Elektro dan Fakultas Informatika:
+semester 1 Fisika 1 (SCA1113) dan Kalkulus 1 (MUG1A4), semester 2 Fisika 2
+(FUH1D3) dan Kalkulus 2 (MUG1B4). Setiap paket berisi 14 materi dengan
+rumus dan teori, ditambah slot UTS dan UAS sesuai struktur Kognix.
+
+Referensi: fisika-1.pdf, fisika2.pdf, MUG1A4 Kalkulus 1.pdf dan
+MUG1B4 Kalkulus 2.pdf. Nomor pertemuan kuliah mengikuti slot Kognix,
+sehingga penomoran minggu kalender pada RPS dapat berbeda.
+Pemetaan semester mengikuti cakupan yang dipilih untuk Kognix.
+
+Untuk Supabase yang sudah aktif, jalankan `kognix-kurikulum-migration.sql`
+di SQL Editor. Migrasi juga menambahkan kolom fitur catatan video bila
+belum ada. Isian materi terdahulu yang sudah terisi dipertahankan.
+Untuk instalasi baru, jalankan `supabase-setup.sql`.
+Jika menambah prodi baru di kedua fakultas, jalankan kembali migrasi
+agar prodi baru menerima paket materi. Mode demo memuat paket otomatis.
+
+## Lupa kata sandi
+
+Untuk versi Supabase, tambahkan URL beranda GitHub Pages yang persis sama
+(termasuk garis miring akhir) ke Authentication → URL Configuration →
+Redirect URLs. Tombol di bawah Masuk mengirim tautan reset ke email.
+Tautan membuka formulir kata sandi baru. Mode demo tidak mengirim email.
