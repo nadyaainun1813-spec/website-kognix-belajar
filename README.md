@@ -1,49 +1,110 @@
-# Kognix Belajar
+# Kognix Belajar: platform belajar mahasiswa
 
-Website belajar untuk PAUD/TK, SD (kelas 1–6), SMP (kelas 7–9), dan SMA/SMK (kelas 10–12), dengan dua peran:
+Website statis (HTML + JavaScript, tanpa build) untuk GitHub Pages, dengan login dan database **Supabase**.
 
-- **Siswa**: memilih jenjang dan kelas, membaca materi, menonton video, mengerjakan latihan, dan melihat progres. Progres tersimpan di akunnya.
-- **Admin**: dashboard untuk menambah, mengedit, dan menghapus materi, soal latihan, dan video, disaring per jenjang, kelas, mata pelajaran, dan topik.
+## Peran
 
-Login dan hak akses memakai **Supabase** (gratis). Aturan akses dijaga oleh database, bukan oleh halaman web, jadi siswa tidak bisa mengubah konten walaupun mengutak-atik halaman.
+**Mahasiswa**
+- Menu atas hanya **Beranda** dan **Mata kuliah**. Fitur lain dibuka dari kartu **Fitur belajar** di Beranda, sedangkan profil dan pengaturan dibuka lewat foto profil.
+- **AI Kamera**: foto soal tugas (kamera atau galeri), pilih mata kuliah dan tulis catatan bila perlu. AI menuliskan soal, konsep, langkah penyelesaian, dan jawaban akhir. Riwayat tersimpan dan bisa disalin atau dihapus. Batas bawaannya 20 pertanyaan per mahasiswa per 24 jam.
+- **Bank soal**: latihan pilihan ganda per pertemuan dengan saringan mata kuliah, cakupan UTS/UAS, pertemuan, tingkat, dan status. Jawaban diperiksa di server, lalu kunci dan pembahasan ditampilkan.
+- **Tryout UTS & UAS**: 10 soal acak dari bank soal (UTS = pertemuan 1–7, UAS = pertemuan 8–14), 2 menit per soal, penanda ragu-ragu, dan pengumpulan otomatis saat waktu habis. Nilai dihitung di server, lalu riwayat dan pembahasan disimpan.
+- **Jadwal belajar**: jadwal mingguan atau sekali saja dalam tampilan per minggu, dengan pengingat 0 menit sampai 1 hari sebelumnya. Jadwal bisa diunduh sebagai file kalender (.ics) untuk Google Calendar atau kalender HP.
+- **Notifikasi pembelajaran**: ikon lonceng menampilkan jadwal hari ini, tenggat target, nilai latihan, keputusan pengajuan semester, dan video baru. Notifikasi browser bisa diaktifkan di Pengaturan.
+- Mendaftar dengan nama, NIM, tahun masuk, rumpun (STEM/Sosial), fakultas, jurusan/prodi, dan semester. Pilihan fakultas mengikuti rumpun yang dipilih.
+- Hanya melihat mata kuliah prodi dan semester miliknya. Semester tidak bisa diganti sendiri.
+- Halaman mata kuliah: video pembelajaran di bagian atas, lalu materi per pertemuan (P1–P7, UTS, P8–P14, UAS) dengan status *belum / sedang / selesai*.
+- Target belajar: buat, ubah, hapus, dan pantau. Target yang terhubung ke mata kuliah terpantau otomatis dari progres.
+- Laporan pencapaian per semester (unduh PDF): identitas, ringkasan, status tiap pertemuan, dan nilai UTS/UAS bila sudah diisi Admin.
+- Pengajuan naik semester disertai laporan dan bukti (file atau tautan).
+- **Soal latihan** per pertemuan: jawab dengan teks dan/atau **foto dari kamera** (kamera belakang/depan, atau pilih file sebagai cadangan). Jawaban bisa diubah atau ditarik sampai dinilai; nilai dan komentar Admin tampil di bawah soal.
+- **Profil**: ringkasan, edit profil (foto profil dari kamera/file, nama, NIM, tahun masuk, no. HP, tentang saya), unduh laporan PDF per semester, daftar target, dan pengajuan semester. Prodi dan semester tetap dikunci.
+- **Pengaturan**: tema terang/gelap/ikuti sistem, kurangi animasi, kamera bawaan, ganti kata sandi, keluar.
+
+**Admin**
+- Ringkasan, data mahasiswa (ubah data, isi nilai UTS/UAS, unduh laporan), dan keputusan pengajuan semester.
+- Kelola rumpun, fakultas, jurusan/prodi, mata kuliah, materi per pertemuan, soal latihan, dan video (YouTube, unggah file, atau URL).
+- Menu **Bank soal & tryout**: tambah, ubah, atau hapus soal pilihan ganda (2–5 pilihan, kunci, tingkat, pembahasan), lalu lihat dan hapus hasil tryout mahasiswa. Kunci jawaban hanya bisa dibaca Admin.
+- Menu **Jawaban latihan**: saring per prodi/semester/mata kuliah/status, lihat foto jawaban, beri nilai 0–100 dan komentar.
+
+Batas akses dijaga oleh aturan database (Row Level Security), bukan hanya oleh tampilan.
 
 ## Isi folder
 
 | File | Fungsi |
 |---|---|
-| `index.html` | Kerangka halaman dan tampilan (login, siswa, admin) |
-| `app.js` | Logika website |
-| `config.js` | **Isi alamat dan kunci Supabase di sini** |
-| `supabase-setup.sql` | Skrip database: tabel, aturan akses, dan contoh isi awal |
-| `data.js` | Contoh isi untuk mode pratinjau (dipakai saat `config.js` masih kosong) |
-| `kognix-ep01-pecahan-senilai-720p.mp4`, `poster.jpg`, `subtitle-id.vtt`, `slide-3.webp` | Video dan gambar Pecahan Senilai |
+| `index.html` | Kerangka dan tampilan |
+| `app.js` | Logika aplikasi (mahasiswa, admin, laporan PDF) |
+| `config.js` | **Isi URL dan kunci Supabase di sini** |
+| `supabase-setup.sql` | Skrip database: tabel, aturan akses, fungsi, penyimpanan file, data contoh |
+| `data.js` | Data contoh (rumpun, fakultas, prodi, mata kuliah) |
+| `demo-backend.js` | Backend demo di browser, dipakai selama `config.js` kosong |
+| `kognix-maskot-512.webp`, `kognix-maskot-96.png`, `favicon.png` | Logo maskot Kognix |
+| `ai-kamera-edge-function.ts` | Kode server AI Kamera untuk Supabase Edge Function (tidak diunggah ke GitHub) |
+| `sw.js` | Service worker kecil untuk menampilkan notifikasi pengingat (tanpa cache) |
 
-## Pengaturan (sekali saja, ±10 menit)
+## Mencoba tanpa server (mode demo)
 
-1. **Buat project Supabase.** Daftar di https://supabase.com, klik **New project**, isi nama dan kata sandi database, pilih region terdekat (misalnya Singapore).
-2. **Buat database.** Buka **SQL Editor → New query**, tempel seluruh isi `supabase-setup.sql`, lalu klik **Run**. Skrip ini membuat tabel, aturan akses, tempat penyimpanan video, dan contoh 26 topik, 78 soal, dan 1 video.
-3. **Hubungkan website.** Buka **Project Settings → API**. Salin **Project URL** dan kunci **anon / publishable** ke `config.js`. Jangan pernah memakai kunci `service_role` / secret.
-4. **Atur alamat website.** Buka **Authentication → URL Configuration**, isi **Site URL** dengan alamat GitHub Pages, misalnya `https://nadyaainun1813-spec.github.io/website-kognix-belajar/`.
-5. **(Disarankan untuk sekolah)** Buka **Authentication → Sign In / Providers → Email**, lalu matikan **Confirm email** supaya siswa bisa langsung masuk setelah mendaftar. Layanan email bawaan Supabase hanya bisa mengirim sedikit email per jam.
-6. **Unggah ke GitHub** semua file di folder ini (Add file → Upload files → Commit changes).
-7. **Jadikan akun Anda Admin.** Buka website, klik **Daftar**, buat akun dengan email Anda. Lalu di Supabase **SQL Editor** jalankan (ganti emailnya):
+Biarkan `config.js` kosong. Website berjalan dengan backend demo yang aturan aksesnya sama, memakai data contoh.
 
+- Akun demo: `admin@demo.id` dan `rani@demo.id`, kata sandi `demo123`.
+- Pendaftaran akun baru juga bisa dicoba.
+- Data demo hanya tersimpan di browser tersebut.
+- Tombol **Kembalikan data contoh** di bagian atas halaman mengembalikan data ke awal.
+
+## Mengaktifkan Supabase (±10 menit)
+
+1. Buat project di https://supabase.com (**New project**, region terdekat).
+2. Buka **SQL Editor → New query**, tempel seluruh `supabase-setup.sql`, lalu **Run**.
+3. Buka **Project Settings → API**, salin **Project URL** dan kunci **anon / publishable** ke `config.js`. Jangan pakai kunci `service_role`.
+4. Buka **Authentication → URL Configuration**, isi **Site URL** dengan alamat GitHub Pages Anda.
+5. (Disarankan) Buka **Authentication → Sign In / Providers → Email**, matikan **Confirm email** agar mahasiswa langsung bisa masuk setelah mendaftar.
+6. Unggah semua file ke repository GitHub (**Add file → Upload files → Commit changes**).
+7. Daftar lewat website dengan email Anda, lalu di **SQL Editor** jalankan (ganti emailnya):
    ```sql
    update public.profiles set role = 'admin'
      where id = (select id from auth.users where email = 'email-anda@contoh.com');
    ```
+   Keluar dan masuk lagi: Anda diarahkan ke dashboard Admin.
 
-   Keluar lalu masuk lagi: Anda langsung diarahkan ke dashboard Admin.
+## Memperbarui dari versi sebelumnya
 
-## Mengelola konten (Admin)
+Jalankan ulang seluruh `supabase-setup.sql` di **SQL Editor** (aman dijalankan berulang). Skrip ini menambahkan:
 
-- **Ringkasan**: jumlah topik, soal, video, dan akun siswa, serta kelas yang masih perlu dilengkapi.
-- **Materi**: tambah/edit/hapus topik per kelas dan mata pelajaran. Menghapus topik ikut menghapus soal dan videonya.
-- **Latihan**: soal pilihan ganda (2–6 pilihan) per topik, lengkap dengan kunci jawaban dan pembahasan.
-- **Video**: tempel tautan YouTube, unggah file video (maks. 50 MB pada paket gratis), atau tulis nama file yang ada di folder website. Satu video bisa ditampilkan di beberapa kelas dalam jenjang yang sama.
-- **Lihat tampilan siswa**: pratinjau halaman siswa tanpa keluar dari akun admin.
+- kolom profil `hp`, `bio`, dan `avatar_url`;
+- tabel `soal`, `jawaban`, `bank_soal`, `bank_kunci`, `tryout_hasil`, dan `jadwal`;
+- fungsi `ubah_profil`, `simpan_bank_soal`, `cek_soal`, dan `kirim_tryout`;
+- bucket penyimpanan `jawaban` (privat) dan `avatar` (publik);
+- tabel `ai_riwayat` dan bucket privat `ai-foto` untuk AI Kamera;
+- 38 contoh soal pilihan ganda.
+
+Data lama tetap ada.
+
+## Mengaktifkan AI Kamera (setelah punya kunci API)
+
+Di mode demo, AI Kamera menampilkan contoh jawaban. Untuk jawaban sungguhan:
+
+1. Buat kunci API, pilih salah satu:
+   - **Claude (Anthropic)**: buat di https://console.anthropic.com.
+   - **Gemini (Google)**: buat di Google AI Studio.
+2. Di Supabase, buka **Edge Functions → Deploy a new function → Via Editor**, beri nama `ai-kamera`, tempel seluruh isi `ai-kamera-edge-function.ts`, lalu **Deploy**. Biarkan opsi **Verify JWT** menyala.
+3. Buka **Edge Functions → Secrets** dan tambahkan:
+   - Claude: `ANTHROPIC_API_KEY` berisi kunci Anda. Opsional: `AI_MODEL`, bawaannya `claude-sonnet-5-5`.
+   - Gemini: `AI_PROVIDER` = `gemini`, `GEMINI_API_KEY` berisi kunci Anda, dan `AI_MODEL` berisi nama model Gemini yang mendukung gambar (lihat daftar model di dokumentasi Gemini).
+   - Opsional: `AI_LIMIT_HARIAN` untuk batas pertanyaan per mahasiswa per 24 jam (bawaan 20).
+4. Pastikan `supabase-setup.sql` terbaru sudah dijalankan. Skrip ini membuat tabel `ai_riwayat` dan bucket `ai-foto`.
+
+Kunci API hanya tersimpan di server Supabase. Jangan menaruhnya di `config.js`. Biaya AI dihitung oleh penyedia per pemakaian, jadi atur batas harian sesuai anggaran.
 
 ## Menjalankan di komputer
 
-Buka terminal di folder ini, jalankan `python -m http.server 8000`, lalu buka `http://localhost:8000`.
-Selama `config.js` masih kosong, website berjalan dalam **mode pratinjau**: tombol "Coba sebagai siswa/admin" menampilkan kedua tampilan memakai contoh isi, dan perubahan tidak disimpan.
+`python -m http.server 8000` di folder ini, lalu buka `http://localhost:8000`.
+
+## Catatan
+
+- Unggah video ke Supabase Storage dibatasi 50 MB per file pada paket gratis. Video panjang sebaiknya lewat YouTube.
+- Kamera hanya bisa dibuka di halaman **HTTPS** (GitHub Pages sudah HTTPS) atau `localhost`, dan browser akan meminta izin. Bila kamera ditolak atau tidak ada, tombol **Pilih file** tetap bisa dipakai (di HP biasanya langsung membuka kamera bawaan).
+- Foto jawaban diperkecil otomatis (sisi terpanjang 1600 px, JPEG) sebelum diunggah, dan hanya bisa dilihat pemiliknya serta Admin.
+- Notifikasi browser muncul selama Kognix terbuka, termasuk di tab lain. Agar tetap diingatkan saat browser ditutup, unduh jadwal ke kalender (.ics). Di iPhone, notifikasi web hanya berjalan bila situs ditambahkan ke Layar Utama.
+- Laporan PDF kini menampilkan nilai tryout terbaik per mata kuliah, ditandai sebagai latihan mandiri, bukan nilai resmi.
+- Laporan PDF dibuat di browser (jsPDF dari jsDelivr), jadi butuh koneksi internet saat pertama kali diunduh.

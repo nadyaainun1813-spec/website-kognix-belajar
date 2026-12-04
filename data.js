@@ -1,268 +1,141 @@
 /* =====================================================================
-   DATA KONTEN KOGNIX BELAJAR
-   Semua materi, latihan, dan video ada di file ini. Halaman (index.html)
-   hanya menampilkan isi yang cocok dengan kelas yang dipilih.
-
-   Materi dan latihan di bawah adalah CONTOH yang bisa diganti.
-
-   ---- Menambah / mengganti video -------------------------------------
-   Tambahkan satu entri di VIDEOS (paling bawah). Isi SALAH SATU:
-     youtube: 'https://www.youtube.com/watch?v=XXXXXXXXXXX'   (atau youtu.be/...)
-     file:    'nama-video.mp4'   (file diunggah di folder yang sama)
-   'topik' diisi id topik (lihat TOPIK), misalnya 'sd5-pecahan'.
-   'kelas' boleh lebih dari satu, misalnya ['sd-5', 'sd-6'].
-   Topik yang belum punya video otomatis tampil sebagai "Video belum tersedia".
+   DATA CONTOH KOGNIX BELAJAR (MAHASISWA)
+   Dipakai untuk: (1) mode demo di browser saat config.js masih kosong,
+   (2) isi awal database (sudah dimasukkan ke supabase-setup.sql).
+   Setelah Supabase aktif, semua data diubah lewat dashboard Admin.
+   Daftar prodi dan mata kuliah di bawah adalah CONTOH.
    ===================================================================== */
-
-window.KOGNIX = {
-
-  JENJANG: [
-    { id: 'paud', nama: 'PAUD/TK', usia: 'Usia 4–6 tahun', kelas: [{ id: 'tk', label: 'PAUD/TK' }] },
-    { id: 'sd', nama: 'SD', usia: 'Kelas 1–6', kelas: [1, 2, 3, 4, 5, 6].map(n => ({ id: 'sd-' + n, label: 'Kelas ' + n })) },
-    { id: 'smp', nama: 'SMP', usia: 'Kelas 7–9', kelas: [7, 8, 9].map(n => ({ id: 'smp-' + n, label: 'Kelas ' + n })) },
-    { id: 'sma', nama: 'SMA/SMK', usia: 'Kelas 10–12', kelas: [10, 11, 12].map(n => ({ id: 'sma-' + n, label: 'Kelas ' + n })) },
+window.KOGNIX_SEED = {
+  rumpun: [
+    { id: 'STEM', nama: 'STEM', urutan: 1 },
+    { id: 'SOSIAL', nama: 'Sosial', urutan: 2 },
+  ],
+  fakultas: [
+    { id: 1, rumpun_id: 'STEM', nama: 'Fakultas Teknik Elektro', urutan: 1 },
+    { id: 2, rumpun_id: 'STEM', nama: 'Fakultas Informatika', urutan: 2 },
+    { id: 3, rumpun_id: 'STEM', nama: 'Fakultas Kedokteran', urutan: 3 },
+    { id: 4, rumpun_id: 'STEM', nama: 'Fakultas Teknik Industri', urutan: 4 },
+    { id: 5, rumpun_id: 'SOSIAL', nama: 'Fakultas Ekonomi dan Bisnis', urutan: 1 },
+    { id: 6, rumpun_id: 'SOSIAL', nama: 'Fakultas Ilmu Kreatif', urutan: 2 },
+    { id: 7, rumpun_id: 'SOSIAL', nama: 'Fakultas Komunikasi dan Sosial', urutan: 3 },
+  ],
+  prodi: [
+    { id: 1, fakultas_id: 1, nama: 'Teknik Elektro', jenjang: 'S1' },
+    { id: 2, fakultas_id: 1, nama: 'Teknik Telekomunikasi', jenjang: 'S1' },
+    { id: 3, fakultas_id: 1, nama: 'Teknik Komputer', jenjang: 'S1' },
+    { id: 4, fakultas_id: 2, nama: 'Informatika', jenjang: 'S1' },
+    { id: 5, fakultas_id: 2, nama: 'Rekayasa Perangkat Lunak', jenjang: 'S1' },
+    { id: 6, fakultas_id: 2, nama: 'Sains Data', jenjang: 'S1' },
+    { id: 7, fakultas_id: 3, nama: 'Pendidikan Dokter', jenjang: 'S1' },
+    { id: 8, fakultas_id: 4, nama: 'Teknik Industri', jenjang: 'S1' },
+    { id: 9, fakultas_id: 4, nama: 'Sistem Informasi', jenjang: 'S1' },
+    { id: 10, fakultas_id: 5, nama: 'Manajemen', jenjang: 'S1' },
+    { id: 11, fakultas_id: 5, nama: 'Akuntansi', jenjang: 'S1' },
+    { id: 12, fakultas_id: 6, nama: 'Desain Komunikasi Visual', jenjang: 'S1' },
+    { id: 13, fakultas_id: 6, nama: 'Desain Interior', jenjang: 'S1' },
+    { id: 14, fakultas_id: 7, nama: 'Ilmu Komunikasi', jenjang: 'S1' },
+    { id: 15, fakultas_id: 7, nama: 'Administrasi Bisnis', jenjang: 'S1' },
   ],
 
-  /* Tiap topik: id unik, kelas, mapel, judul, ringkas, poin[], contoh{soal, langkah[]},
-     latihan[{q, opsi[], jawab (nomor urut opsi, mulai 0), bahas, titik? (khusus PAUD)}] */
-  TOPIK: [
-    /* ---------------- PAUD/TK ---------------- */
-    { id: 'tk-angka', kelas: 'tk', mapel: 'Matematika Awal', judul: 'Mengenal angka 1 sampai 10',
-      ringkas: 'Menghitung benda satu per satu dan mencocokkannya dengan angka.',
-      poin: ['Tunjuk benda satu per satu sambil menyebut angkanya.', 'Angka terakhir yang disebut adalah banyaknya benda.', 'Urutan angka: 1, 2, 3, 4, 5, 6, 7, 8, 9, 10.'],
-      contoh: { soal: 'Ada berapa bola?', titik: 4, langkah: ['Hitung sambil menunjuk: satu, dua, tiga, empat.', 'Jadi ada 4 bola.'] },
-      latihan: [
-        { titik: 3, q: 'Ada berapa titik?', opsi: ['2', '3', '5'], jawab: 1, bahas: 'Hitung satu per satu: 1, 2, 3.' },
-        { titik: 6, q: 'Ada berapa titik?', opsi: ['6', '4', '8'], jawab: 0, bahas: 'Hitung pelan-pelan sampai titik terakhir: ada 6.' },
-        { q: 'Angka berapa yang datang sesudah 7?', opsi: ['6', '9', '8'], jawab: 2, bahas: 'Urutannya 6, 7, 8. Sesudah 7 adalah 8.' }] },
-    { id: 'tk-vokal', kelas: 'tk', mapel: 'Bahasa', judul: 'Mengenal huruf vokal',
-      ringkas: 'Lima huruf vokal yang ada di hampir setiap kata.',
-      poin: ['Huruf vokal ada lima: A, I, U, E, O.', 'Huruf vokal ada di hampir setiap kata, misalnya b-A-j-U.', 'Huruf lainnya disebut huruf konsonan, seperti B, M, dan S.'],
-      contoh: { soal: 'Huruf vokal apa saja di kata BOLA?', langkah: ['Eja hurufnya: B - O - L - A.', 'Huruf vokalnya O dan A.'] },
-      latihan: [
-        { q: 'Mana yang termasuk huruf vokal?', opsi: ['B', 'A', 'M'], jawab: 1, bahas: 'A adalah salah satu dari lima huruf vokal.' },
-        { q: 'Kata IKAN diawali huruf vokal apa?', opsi: ['I', 'K', 'N'], jawab: 0, bahas: 'I-K-A-N diawali huruf I.' },
-        { q: 'Ada berapa huruf vokal?', opsi: ['3', '10', '5'], jawab: 2, bahas: 'A, I, U, E, O: ada 5.' }] },
-
-    /* ---------------- SD ---------------- */
-    { id: 'sd1-tambah', kelas: 'sd-1', mapel: 'Matematika', judul: 'Penjumlahan sampai 20',
-      ringkas: 'Menggabungkan dua kelompok benda dengan cara hitung maju.',
-      poin: ['Penjumlahan berarti menggabungkan dua kelompok benda.', 'Tanda + dibaca "ditambah".', 'Cara mudah: mulai dari bilangan yang lebih besar, lalu hitung maju.'],
-      contoh: { soal: '8 + 5 = ?', langkah: ['Mulai dari 8.', 'Hitung maju 5 kali: 9, 10, 11, 12, 13.', 'Jadi 8 + 5 = 13.'] },
-      latihan: [
-        { q: '6 + 7 = ?', opsi: ['12', '13', '14'], jawab: 1, bahas: 'Mulai dari 7, maju 6 kali: 8, 9, 10, 11, 12, 13.' },
-        { q: '9 + 9 = ?', opsi: ['18', '19', '17'], jawab: 0, bahas: 'Mulai dari 9, maju 9 kali sampai 18.' },
-        { q: 'Ani punya 5 kelereng, lalu diberi 4 lagi. Berapa kelerengnya sekarang?', opsi: ['8', '10', '9'], jawab: 2, bahas: '5 + 4 = 9.' }] },
-    { id: 'sd1-sukukata', kelas: 'sd-1', mapel: 'Bahasa Indonesia', judul: 'Mengenal suku kata',
-      ringkas: 'Memecah kata menjadi bagian yang diucapkan dalam satu hentakan.',
-      poin: ['Suku kata adalah bagian kata yang diucapkan dalam satu hentakan.', 'Contoh: bu-ku punya 2 suku kata, se-pa-tu punya 3.', 'Tepuk tangan setiap mengucapkan satu suku kata untuk menghitungnya.'],
-      contoh: { soal: 'Pecah kata MEJA.', langkah: ['Ucapkan pelan: me ... ja.', 'Jadi MEJA = me-ja, ada 2 suku kata.'] },
-      latihan: [
-        { q: 'Kata "kucing" dipecah menjadi…', opsi: ['ku-cing', 'kuc-ing', 'k-u-cing'], jawab: 0, bahas: 'Diucapkan ku ... cing.' },
-        { q: 'Berapa suku kata pada kata "sepeda"?', opsi: ['2', '3', '4'], jawab: 1, bahas: 'se-pe-da: 3 suku kata.' },
-        { q: 'Suku kata "ba" dan "ju" digabung menjadi…', opsi: ['buja', 'bajo', 'baju'], jawab: 2, bahas: 'ba + ju = baju.' }] },
-
-    { id: 'sd2-kali', kelas: 'sd-2', mapel: 'Matematika', judul: 'Perkalian sebagai penjumlahan berulang',
-      ringkas: 'Perkalian adalah cara cepat menjumlahkan bilangan yang sama.',
-      poin: ['3 × 4 artinya 4 ditambahkan sebanyak 3 kali: 4 + 4 + 4.', 'Hasilnya disebut hasil kali.', 'Urutan boleh ditukar: 3 × 4 = 4 × 3 = 12.'],
-      contoh: { soal: '5 × 2 = ?', langkah: ['5 × 2 = 2 + 2 + 2 + 2 + 2.', 'Hasilnya 10.'] },
-      latihan: [
-        { q: '4 × 3 = ?', opsi: ['7', '12', '10'], jawab: 1, bahas: '3 + 3 + 3 + 3 = 12.' },
-        { q: '2 + 2 + 2 + 2 + 2 + 2 sama dengan…', opsi: ['6 × 2', '6 × 6', '2 × 2'], jawab: 0, bahas: 'Angka 2 ditambahkan 6 kali, jadi 6 × 2.' },
-        { q: 'Ada 5 kotak, tiap kotak berisi 3 kue. Berapa semua kuenya?', opsi: ['8', '13', '15'], jawab: 2, bahas: '5 × 3 = 3 + 3 + 3 + 3 + 3 = 15.' }] },
-    { id: 'sd2-kapital', kelas: 'sd-2', mapel: 'Bahasa Indonesia', judul: 'Penggunaan huruf kapital',
-      ringkas: 'Kapan sebuah kata diawali huruf besar.',
-      poin: ['Huruf kapital dipakai di awal kalimat.', 'Nama orang, kota, dan hari diawali huruf kapital: Budi, Bandung, Senin.', 'Kata biasa di tengah kalimat memakai huruf kecil.'],
-      contoh: { soal: 'Perbaiki: "kemarin rina pergi ke bogor."', langkah: ['Awal kalimat: Kemarin.', 'Nama orang: Rina. Nama kota: Bogor.', 'Jadi: "Kemarin Rina pergi ke Bogor."'] },
-      latihan: [
-        { q: 'Penulisan yang benar adalah…', opsi: ['saya tinggal di Medan.', 'Saya tinggal di medan.', 'Saya tinggal di Medan.'], jawab: 2, bahas: 'Awal kalimat dan nama kota diawali huruf kapital.' },
-        { q: 'Nama hari ditulis…', opsi: ['senin', 'Senin', 'seNin'], jawab: 1, bahas: 'Nama hari diawali huruf kapital.' },
-        { q: 'Kata mana yang harus diawali huruf kapital?', opsi: ['meja', 'andi', 'makan'], jawab: 1, bahas: 'Andi adalah nama orang.' }] },
-
-    { id: 'sd3-bagi', kelas: 'sd-3', mapel: 'Matematika', judul: 'Pembagian',
-      ringkas: 'Membagi sama banyak dan hubungannya dengan perkalian.',
-      poin: ['Pembagian berarti membagi sama banyak.', '12 : 3 artinya 12 dibagi rata ke 3 kelompok.', 'Pembagian adalah kebalikan perkalian: 12 : 3 = 4 karena 3 × 4 = 12.'],
-      contoh: { soal: '15 : 5 = ?', langkah: ['Cari: 5 × berapa = 15?', '5 × 3 = 15.', 'Jadi 15 : 5 = 3.'] },
-      latihan: [
-        { q: '20 : 4 = ?', opsi: ['4', '5', '6'], jawab: 1, bahas: '4 × 5 = 20, jadi 20 : 4 = 5.' },
-        { q: '18 kelereng dibagi rata kepada 3 anak. Tiap anak mendapat…', opsi: ['6', '5', '9'], jawab: 0, bahas: '3 × 6 = 18.' },
-        { q: '24 : 6 = ?', opsi: ['3', '6', '4'], jawab: 2, bahas: '6 × 4 = 24.' }] },
-    { id: 'sd3-tumbuhan', kelas: 'sd-3', mapel: 'IPAS', judul: 'Bagian tubuh tumbuhan',
-      ringkas: 'Akar, batang, daun, dan bunga beserta fungsinya.',
-      poin: ['Akar menyerap air dan menguatkan tumbuhan.', 'Batang menyalurkan air dan menopang daun.', 'Daun tempat membuat makanan (fotosintesis) dengan bantuan cahaya matahari.', 'Bunga berperan dalam perkembangbiakan.'],
-      contoh: { soal: 'Mengapa tanaman disiram di bagian tanahnya?', langkah: ['Air diserap oleh akar yang ada di dalam tanah.', 'Lalu batang mengalirkan air itu ke daun.'] },
-      latihan: [
-        { q: 'Bagian tumbuhan yang menyerap air adalah…', opsi: ['daun', 'akar', 'bunga'], jawab: 1, bahas: 'Akar menyerap air dari tanah.' },
-        { q: 'Fotosintesis terjadi terutama di…', opsi: ['daun', 'akar', 'biji'], jawab: 0, bahas: 'Daun mengandung klorofil untuk fotosintesis.' },
-        { q: 'Bagian yang berperan dalam perkembangbiakan adalah…', opsi: ['batang', 'akar', 'bunga'], jawab: 2, bahas: 'Bunga menghasilkan biji untuk perkembangbiakan.' }] },
-
-    { id: 'sd4-persegipanjang', kelas: 'sd-4', mapel: 'Matematika', judul: 'Keliling dan luas persegi panjang',
-      ringkas: 'Mengukur pinggiran dan permukaan bangun persegi panjang.',
-      poin: ['Keliling = jumlah semua sisi = 2 × (p + l).', 'Luas = panjang × lebar = p × l.', 'Keliling memakai satuan panjang (cm), luas memakai satuan persegi (cm²).'],
-      contoh: { soal: 'Persegi panjang p = 8 cm, l = 5 cm.', langkah: ['Keliling = 2 × (8 + 5) = 2 × 13 = 26 cm.', 'Luas = 8 × 5 = 40 cm².'] },
-      latihan: [
-        { q: 'Luas persegi panjang 6 cm × 4 cm adalah…', opsi: ['20 cm²', '24 cm²', '10 cm²'], jawab: 1, bahas: '6 × 4 = 24 cm².' },
-        { q: 'Keliling persegi panjang 7 cm × 3 cm adalah…', opsi: ['20 cm', '21 cm', '10 cm'], jawab: 0, bahas: '2 × (7 + 3) = 20 cm.' },
-        { q: 'Satuan yang tepat untuk luas adalah…', opsi: ['cm', 'kg', 'cm²'], jawab: 2, bahas: 'Luas memakai satuan persegi, misalnya cm².' }] },
-    { id: 'sd4-zat', kelas: 'sd-4', mapel: 'IPAS', judul: 'Wujud zat dan perubahannya',
-      ringkas: 'Padat, cair, gas, dan cara zat berubah wujud.',
-      poin: ['Wujud zat: padat, cair, dan gas.', 'Mencair: padat → cair (es batu meleleh). Membeku: cair → padat.', 'Menguap: cair → gas (air mendidih). Mengembun: gas → cair (embun pagi).'],
-      contoh: { soal: 'Mentega dipanaskan di wajan menjadi cair.', langkah: ['Wujud awal padat, wujud akhir cair.', 'Perubahan ini disebut mencair.'] },
-      latihan: [
-        { q: 'Air di dalam freezer menjadi es. Peristiwa ini disebut…', opsi: ['menguap', 'membeku', 'mencair'], jawab: 1, bahas: 'Cair menjadi padat disebut membeku.' },
-        { q: 'Pakaian basah menjadi kering karena airnya…', opsi: ['menguap', 'membeku', 'mengembun'], jawab: 0, bahas: 'Air berubah menjadi uap (gas).' },
-        { q: 'Titik air di luar gelas berisi es terjadi karena…', opsi: ['mencair', 'menyublim', 'mengembun'], jawab: 2, bahas: 'Uap air di udara mendingin dan berubah menjadi cair.' }] },
-
-    { id: 'sd5-pecahan', kelas: 'sd-5', mapel: 'Matematika', judul: 'Pecahan senilai', alat: 'pecahan', gambar: 'slide-3.webp',
-      ringkas: 'Pecahan yang bentuk angkanya berbeda tetapi nilainya sama.',
-      poin: ['Pembilang (atas) = banyak bagian yang diambil; penyebut (bawah) = banyak bagian sama besar.', 'Pecahan senilai nilainya sama walaupun bentuknya berbeda, misalnya 1/2 = 2/4.', 'Caranya: kalikan atau bagi pembilang dan penyebut dengan bilangan yang sama (bukan nol).'],
-      contoh: { soal: '1/2 = …/8', langkah: ['Penyebut 2 menjadi 8: 2 × 4 = 8, jadi pengalinya 4.', 'Kalikan pembilang dengan 4: 1 × 4 = 4.', 'Jadi 1/2 = 4/8.'] },
-      latihan: [
-        { q: '3/4 = …/12', opsi: ['6', '9', '8'], jawab: 1, bahas: '12 : 4 = 3, lalu 3 × 3 = 9. Jadi 3/4 = 9/12.' },
-        { q: '2/3 = …/9', opsi: ['6', '4', '8'], jawab: 0, bahas: '9 : 3 = 3, lalu 2 × 3 = 6. Jadi 2/3 = 6/9.' },
-        { q: 'Bentuk paling sederhana dari 6/8 adalah…', opsi: ['2/3', '1/2', '3/4'], jawab: 2, bahas: 'Bagi pembilang dan penyebut dengan 2: 6/8 = 3/4.' }] },
-    { id: 'sd5-napas', kelas: 'sd-5', mapel: 'IPAS', judul: 'Organ pernapasan manusia',
-      ringkas: 'Jalan udara dari hidung sampai paru-paru.',
-      poin: ['Udara masuk lewat hidung, lalu faring, laring, trakea, bronkus, bronkiolus, dan alveolus di paru-paru.', 'Di alveolus, oksigen masuk ke darah dan karbon dioksida dikeluarkan.', 'Bernapas lewat hidung lebih baik karena rambut hidung dan lendir menyaring debu.'],
-      contoh: { soal: 'Ke mana oksigen pergi setelah sampai di alveolus?', langkah: ['Oksigen berpindah dari alveolus ke pembuluh darah.', 'Darah membawa oksigen ke seluruh tubuh.'] },
-      latihan: [
-        { q: 'Pertukaran oksigen dan karbon dioksida terjadi di…', opsi: ['trakea', 'alveolus', 'hidung'], jawab: 1, bahas: 'Alveolus adalah gelembung kecil di paru-paru tempat pertukaran gas.' },
-        { q: 'Gas yang dibutuhkan tubuh saat bernapas adalah…', opsi: ['oksigen', 'karbon dioksida', 'nitrogen'], jawab: 0, bahas: 'Tubuh menghirup oksigen dan mengeluarkan karbon dioksida.' },
-        { q: 'Fungsi rambut hidung adalah…', opsi: ['menghasilkan oksigen', 'menghangatkan makanan', 'menyaring debu dari udara'], jawab: 2, bahas: 'Rambut hidung menahan debu agar tidak masuk ke paru-paru.' }] },
-
-    { id: 'sd6-lingkaran', kelas: 'sd-6', mapel: 'Matematika', judul: 'Keliling dan luas lingkaran',
-      ringkas: 'Jari-jari, diameter, dan peran π.',
-      poin: ['Diameter (d) = 2 × jari-jari (r).', 'Keliling = π × d = 2 × π × r.', 'Luas = π × r × r. Nilai π sekitar 22/7 atau 3,14.'],
-      contoh: { soal: 'Lingkaran r = 7 cm, π = 22/7.', langkah: ['Keliling = 2 × 22/7 × 7 = 44 cm.', 'Luas = 22/7 × 7 × 7 = 154 cm².'] },
-      latihan: [
-        { q: 'Lingkaran berjari-jari 14 cm. Diameternya…', opsi: ['7 cm', '28 cm', '21 cm'], jawab: 1, bahas: 'd = 2 × 14 = 28 cm.' },
-        { q: 'Keliling lingkaran dengan d = 14 cm (π = 22/7) adalah…', opsi: ['44 cm', '88 cm', '154 cm'], jawab: 0, bahas: '22/7 × 14 = 44 cm.' },
-        { q: 'Luas lingkaran r = 10 cm (π = 3,14) adalah…', opsi: ['31,4 cm²', '62,8 cm²', '314 cm²'], jawab: 2, bahas: '3,14 × 10 × 10 = 314 cm².' }] },
-    { id: 'sd6-tatasurya', kelas: 'sd-6', mapel: 'IPAS', judul: 'Sistem tata surya',
-      ringkas: 'Matahari, delapan planet, rotasi, dan revolusi.',
-      poin: ['Matahari adalah bintang yang menjadi pusat tata surya.', 'Ada 8 planet: Merkurius, Venus, Bumi, Mars, Jupiter, Saturnus, Uranus, Neptunus.', 'Planet berputar pada porosnya (rotasi) sambil mengelilingi matahari (revolusi).'],
-      contoh: { soal: 'Mengapa ada siang dan malam?', langkah: ['Bumi berotasi sekali dalam sekitar 24 jam.', 'Sisi yang menghadap matahari mengalami siang, sisi lainnya malam.'] },
-      latihan: [
-        { q: 'Planet terbesar di tata surya adalah…', opsi: ['Saturnus', 'Jupiter', 'Bumi'], jawab: 1, bahas: 'Jupiter adalah planet terbesar.' },
-        { q: 'Planet yang paling dekat dengan matahari adalah…', opsi: ['Merkurius', 'Venus', 'Mars'], jawab: 0, bahas: 'Urutan dari matahari: Merkurius, Venus, Bumi, Mars, …' },
-        { q: 'Pergantian siang dan malam disebabkan oleh…', opsi: ['revolusi bumi', 'gerhana', 'rotasi bumi'], jawab: 2, bahas: 'Rotasi bumi membuat sisi yang terkena cahaya matahari berganti.' }] },
-
-    /* ---------------- SMP ---------------- */
-    { id: 'smp7-bulat', kelas: 'smp-7', mapel: 'Matematika', judul: 'Operasi bilangan bulat',
-      ringkas: 'Menjumlah, mengurang, dan mengali bilangan negatif.',
-      poin: ['Bilangan bulat terdiri dari bilangan negatif, nol, dan positif.', 'Menambah bilangan negatif sama dengan mengurangi: 5 + (−8) = −3.', 'Mengurangi bilangan negatif sama dengan menambah: 4 − (−6) = 10.', 'Perkalian dan pembagian: tanda sama hasilnya positif, tanda berbeda hasilnya negatif.'],
-      contoh: { soal: 'Suhu −3 °C naik 7 °C. Berapa suhunya sekarang?', langkah: ['−3 + 7 = 4.', 'Suhu sekarang 4 °C.'] },
-      latihan: [
-        { q: '−7 + 12 = ?', opsi: ['5', '−5', '19'], jawab: 0, bahas: 'Dari −7 maju 12 langkah sampai 5.' },
-        { q: '6 − (−4) = ?', opsi: ['2', '10', '−10'], jawab: 1, bahas: 'Mengurangi negatif sama dengan menambah: 6 + 4 = 10.' },
-        { q: '(−5) × (−3) = ?', opsi: ['−15', '−8', '15'], jawab: 2, bahas: 'Tanda sama (negatif × negatif) hasilnya positif.' }] },
-    { id: 'smp7-besaran', kelas: 'smp-7', mapel: 'IPA', judul: 'Besaran dan satuan',
-      ringkas: 'Besaran pokok, besaran turunan, dan konversi satuan.',
-      poin: ['Besaran adalah sesuatu yang dapat diukur dan dinyatakan dengan angka dan satuan.', 'Ada 7 besaran pokok SI, misalnya panjang (meter), massa (kilogram), dan waktu (sekon).', 'Besaran turunan diturunkan dari besaran pokok, misalnya kecepatan (m/s) dan luas (m²).'],
-      contoh: { soal: 'Ubah 2,5 km ke meter.', langkah: ['1 km = 1.000 m.', '2,5 × 1.000 = 2.500 m.'] },
-      latihan: [
-        { q: 'Satuan SI untuk massa adalah…', opsi: ['gram', 'kilogram', 'newton'], jawab: 1, bahas: 'Satuan SI massa adalah kilogram (kg).' },
-        { q: 'Manakah yang termasuk besaran turunan?', opsi: ['waktu', 'suhu', 'kecepatan'], jawab: 2, bahas: 'Kecepatan = panjang : waktu, jadi turunan.' },
-        { q: '350 cm sama dengan…', opsi: ['3,5 m', '35 m', '0,35 m'], jawab: 0, bahas: '350 : 100 = 3,5 m.' }] },
-
-    { id: 'smp8-pythagoras', kelas: 'smp-8', mapel: 'Matematika', judul: 'Teorema Pythagoras',
-      ringkas: 'Hubungan sisi-sisi segitiga siku-siku.',
-      poin: ['Berlaku pada segitiga siku-siku.', 'Sisi miring (c) adalah sisi terpanjang, di depan sudut siku-siku.', 'c² = a² + b².', 'Contoh tripel Pythagoras: 3-4-5, 5-12-13, 8-15-17.'],
-      contoh: { soal: 'Sisi tegak a = 6 dan b = 8. Berapa sisi miring c?', langkah: ['c² = 6² + 8² = 36 + 64 = 100.', 'c = √100 = 10.'] },
-      latihan: [
-        { q: 'Segitiga siku-siku dengan sisi tegak 5 dan 12. Sisi miringnya…', opsi: ['13', '17', '15'], jawab: 0, bahas: '√(25 + 144) = √169 = 13.' },
-        { q: 'Sisi miring 10, satu sisi tegak 6. Sisi tegak lainnya…', opsi: ['4', '8', '16'], jawab: 1, bahas: '√(100 − 36) = √64 = 8.' },
-        { q: 'Manakah yang merupakan tripel Pythagoras?', opsi: ['4, 5, 6', '5, 6, 7', '6, 8, 10'], jawab: 2, bahas: '6² + 8² = 36 + 64 = 100 = 10².' }] },
-    { id: 'smp8-gerak', kelas: 'smp-8', mapel: 'IPA', judul: 'Gerak lurus dan kecepatan',
-      ringkas: 'Menghitung kecepatan, jarak, dan waktu.',
-      poin: ['Kecepatan = jarak : waktu (v = s / t).', 'Gerak lurus beraturan (GLB): kecepatannya tetap.', 'Gerak lurus berubah beraturan (GLBB): kecepatannya bertambah atau berkurang secara teratur.'],
-      contoh: { soal: 'Sepeda menempuh 300 m dalam 60 s. Berapa kecepatannya?', langkah: ['v = s / t = 300 / 60.', 'v = 5 m/s.'] },
-      latihan: [
-        { q: 'Mobil menempuh 150 km dalam 3 jam. Kecepatannya…', opsi: ['50 km/jam', '45 km/jam', '450 km/jam'], jawab: 0, bahas: '150 : 3 = 50 km/jam.' },
-        { q: 'Pelari bergerak 4 m/s selama 25 s. Jarak tempuhnya…', opsi: ['29 m', '100 m', '6,25 m'], jawab: 1, bahas: 's = v × t = 4 × 25 = 100 m.' },
-        { q: 'Bola menggelinding menuruni bidang miring makin cepat. Gerak ini termasuk…', opsi: ['GLB', 'diam', 'GLBB dipercepat'], jawab: 2, bahas: 'Kecepatannya bertambah secara teratur.' }] },
-
-    { id: 'smp9-pangkat', kelas: 'smp-9', mapel: 'Matematika', judul: 'Perpangkatan dan bentuk akar',
-      ringkas: 'Sifat-sifat pangkat dan menyederhanakan akar.',
-      poin: ['aⁿ artinya a dikalikan dengan dirinya sebanyak n kali.', 'aᵐ × aⁿ = aᵐ⁺ⁿ dan aᵐ : aⁿ = aᵐ⁻ⁿ.', '(aᵐ)ⁿ = aᵐˣⁿ, dan a⁰ = 1 untuk a ≠ 0.', '√(a × b) = √a × √b, misalnya √12 = 2√3.'],
-      contoh: { soal: 'Sederhanakan 2³ × 2⁴.', langkah: ['Basisnya sama, pangkat dijumlahkan: 2³⁺⁴ = 2⁷.', '2⁷ = 128.'] },
-      latihan: [
-        { q: '5⁶ : 5⁴ = ?', opsi: ['25', '5¹⁰', '1'], jawab: 0, bahas: '5⁶⁻⁴ = 5² = 25.' },
-        { q: '(3²)³ = ?', opsi: ['3⁵', '3⁶', '9⁵'], jawab: 1, bahas: 'Pangkat dikalikan: 3²ˣ³ = 3⁶.' },
-        { q: 'Bentuk sederhana √50 adalah…', opsi: ['2√5', '25√2', '5√2'], jawab: 2, bahas: '√50 = √(25 × 2) = 5√2.' }] },
-    { id: 'smp9-listrik', kelas: 'smp-9', mapel: 'IPA', judul: 'Listrik dinamis dan hukum Ohm',
-      ringkas: 'Arus, tegangan, hambatan, dan rangkaian seri.',
-      poin: ['Arus listrik (I) mengalir pada rangkaian tertutup, satuannya ampere (A).', 'Hukum Ohm: V = I × R (tegangan = kuat arus × hambatan).', 'Pada rangkaian seri, hambatan dijumlahkan: R total = R₁ + R₂.'],
-      contoh: { soal: 'Lampu 6 Ω dialiri arus 2 A. Berapa tegangannya?', langkah: ['V = I × R = 2 × 6.', 'V = 12 volt.'] },
-      latihan: [
-        { q: 'Tegangan 12 V, hambatan 4 Ω. Kuat arusnya…', opsi: ['3 A', '48 A', '8 A'], jawab: 0, bahas: 'I = V / R = 12 / 4 = 3 A.' },
-        { q: 'Hambatan 3 Ω dan 5 Ω disusun seri. Hambatan totalnya…', opsi: ['2 Ω', '8 Ω', '15 Ω'], jawab: 1, bahas: 'Seri: 3 + 5 = 8 Ω.' },
-        { q: 'Satuan hambatan listrik adalah…', opsi: ['volt', 'ampere', 'ohm'], jawab: 2, bahas: 'Hambatan diukur dalam ohm (Ω).' }] },
-
-    /* ---------------- SMA/SMK ---------------- */
-    { id: 'sma10-aritmetika', kelas: 'sma-10', mapel: 'Matematika', judul: 'Barisan dan deret aritmetika',
-      ringkas: 'Pola bilangan dengan beda tetap dan jumlahnya.',
-      poin: ['Barisan aritmetika memiliki beda (b) yang tetap antarsuku.', 'Suku ke-n: Uₙ = a + (n − 1)b.', 'Jumlah n suku pertama: Sₙ = n/2 × (2a + (n − 1)b).'],
-      contoh: { soal: 'Barisan 3, 7, 11, … Tentukan U₁₀.', langkah: ['a = 3 dan b = 4.', 'U₁₀ = 3 + 9 × 4 = 39.'] },
-      latihan: [
-        { q: 'Beda barisan 5, 8, 11, 14 adalah…', opsi: ['3', '5', '4'], jawab: 0, bahas: '8 − 5 = 3.' },
-        { q: 'Suku ke-20 dari 2, 5, 8, … adalah…', opsi: ['62', '59', '60'], jawab: 1, bahas: 'U₂₀ = 2 + 19 × 3 = 59.' },
-        { q: 'Jumlah 10 suku pertama dari 1, 3, 5, … adalah…', opsi: ['90', '110', '100'], jawab: 2, bahas: 'S₁₀ = 10/2 × (2 + 9 × 2) = 5 × 20 = 100.' }] },
-    { id: 'sma10-atom', kelas: 'sma-10', mapel: 'Kimia', judul: 'Struktur atom',
-      ringkas: 'Proton, neutron, elektron, nomor atom, dan nomor massa.',
-      poin: ['Inti atom berisi proton (+) dan neutron (netral); elektron (−) bergerak mengelilingi inti.', 'Nomor atom (Z) = jumlah proton. Pada atom netral, jumlah elektron = jumlah proton.', 'Nomor massa (A) = proton + neutron, sehingga neutron = A − Z.'],
-      contoh: { soal: 'Atom Na memiliki Z = 11 dan A = 23.', langkah: ['Proton = 11 dan elektron = 11 (atom netral).', 'Neutron = 23 − 11 = 12.'] },
-      latihan: [
-        { q: 'Atom dengan Z = 8 dan A = 16 memiliki neutron sebanyak…', opsi: ['8', '16', '24'], jawab: 0, bahas: '16 − 8 = 8.' },
-        { q: 'Partikel atom yang bermuatan negatif adalah…', opsi: ['proton', 'neutron', 'elektron'], jawab: 2, bahas: 'Elektron bermuatan negatif.' },
-        { q: 'Nomor atom menunjukkan jumlah…', opsi: ['neutron', 'proton', 'nukleon'], jawab: 1, bahas: 'Z = jumlah proton.' }] },
-
-    { id: 'sma11-matriks', kelas: 'sma-11', mapel: 'Matematika', judul: 'Matriks',
-      ringkas: 'Ordo, penjumlahan, dan determinan matriks 2 × 2.',
-      poin: ['Matriks adalah susunan bilangan dalam baris dan kolom; ordo m × n berarti m baris dan n kolom.', 'Penjumlahan matriks: jumlahkan elemen yang seletak (ordonya harus sama).', 'Determinan matriks [a b ; c d] adalah ad − bc. (Tanda ; memisahkan baris.)'],
-      contoh: { soal: 'Tentukan determinan [3 2 ; 1 4].', langkah: ['ad − bc = 3 × 4 − 2 × 1.', '= 12 − 2 = 10.'] },
-      latihan: [
-        { q: 'Matriks dengan 2 baris dan 3 kolom berordo…', opsi: ['3 × 2', '2 × 3', '6'], jawab: 1, bahas: 'Ordo ditulis baris × kolom.' },
-        { q: 'Determinan [5 2 ; 3 1] adalah…', opsi: ['−1', '11', '1'], jawab: 0, bahas: '5 × 1 − 2 × 3 = 5 − 6 = −1.' },
-        { q: '[1 2 ; 3 4] + [2 0 ; 1 1] = …', opsi: ['[2 0 ; 3 4]', '[3 2 ; 4 4]', '[3 2 ; 4 5]'], jawab: 2, bahas: 'Jumlahkan yang seletak: 1+2, 2+0, 3+1, 4+1.' }] },
-    { id: 'sma11-fluida', kelas: 'sma-11', mapel: 'Fisika', judul: 'Tekanan hidrostatis',
-      ringkas: 'Tekanan zat cair diam pada kedalaman tertentu.',
-      poin: ['Tekanan hidrostatis adalah tekanan zat cair diam akibat beratnya sendiri.', 'P = ρ × g × h (ρ massa jenis, g percepatan gravitasi, h kedalaman).', 'Makin dalam, tekanan makin besar; bentuk wadah tidak berpengaruh.'],
-      contoh: { soal: 'Penyelam di kedalaman 5 m air (ρ = 1.000 kg/m³, g = 10 m/s²).', langkah: ['P = 1.000 × 10 × 5.', 'P = 50.000 Pa.'] },
-      latihan: [
-        { q: 'Tekanan hidrostatis di kedalaman 2 m air (ρ = 1.000 kg/m³, g = 10 m/s²) adalah…', opsi: ['20.000 Pa', '2.000 Pa', '200 Pa'], jawab: 0, bahas: '1.000 × 10 × 2 = 20.000 Pa.' },
-        { q: 'Jika kedalaman dijadikan dua kali, tekanan hidrostatisnya…', opsi: ['tetap', 'menjadi dua kali', 'menjadi setengah'], jawab: 1, bahas: 'P sebanding dengan h.' },
-        { q: 'Satuan SI untuk tekanan adalah…', opsi: ['newton', 'joule', 'pascal'], jawab: 2, bahas: '1 pascal = 1 N/m².' }] },
-
-    { id: 'sma12-turunan', kelas: 'sma-12', mapel: 'Matematika', judul: 'Turunan fungsi aljabar',
-      ringkas: 'Laju perubahan fungsi dan aturan pangkat.',
-      poin: ['Turunan menyatakan laju perubahan suatu fungsi.', 'Jika f(x) = axⁿ, maka f′(x) = a·n·xⁿ⁻¹.', 'Turunan konstanta adalah 0; turunan jumlah sama dengan jumlah turunannya.'],
-      contoh: { soal: 'Tentukan turunan f(x) = 3x² + 5x − 7.', langkah: ['Turunan 3x² = 6x, turunan 5x = 5, turunan −7 = 0.', 'f′(x) = 6x + 5.'] },
-      latihan: [
-        { q: 'Turunan f(x) = x⁴ adalah…', opsi: ['4x³', 'x³', '4x⁴'], jawab: 0, bahas: 'Pangkat turun ke depan, pangkat dikurangi 1.' },
-        { q: 'Jika f(x) = 2x³ − x, maka f′(x) = …', opsi: ['2x² − 1', '6x² − 1', '6x² − x'], jawab: 1, bahas: '2 × 3x² − 1 = 6x² − 1.' },
-        { q: 'Jika f(x) = x² + 3x, nilai f′(2) adalah…', opsi: ['10', '5', '7'], jawab: 2, bahas: 'f′(x) = 2x + 3, jadi f′(2) = 7.' }] },
-    { id: 'sma12-mendel', kelas: 'sma-12', mapel: 'Biologi', judul: 'Pewarisan sifat (hukum Mendel)',
-      ringkas: 'Gen, alel dominan-resesif, dan persilangan monohibrid.',
-      poin: ['Gen adalah faktor pembawa sifat yang terletak pada kromosom.', 'Alel dominan (huruf besar) menutupi alel resesif (huruf kecil).', 'Persilangan monohibrid Tt × Tt menghasilkan perbandingan fenotipe 3 : 1.'],
-      contoh: { soal: 'Kacang ercis tinggi heterozigot (Tt) disilangkan dengan sesamanya.', langkah: ['Gamet tiap induk: T dan t.', 'Keturunan: TT, Tt, Tt, tt.', 'Fenotipe: 3 tinggi : 1 pendek.'] },
-      latihan: [
-        { q: 'Perbandingan genotipe hasil Tt × Tt adalah…', opsi: ['1 : 2 : 1', '3 : 1', '1 : 1'], jawab: 0, bahas: 'TT : Tt : tt = 1 : 2 : 1.' },
-        { q: 'Individu dengan genotipe tt bersifat…', opsi: ['dominan', 'resesif homozigot', 'heterozigot'], jawab: 1, bahas: 'Dua alel resesif yang sama.' },
-        { q: 'Persilangan TT × tt menghasilkan keturunan…', opsi: ['semua tt', 'TT dan tt', 'semua Tt'], jawab: 2, bahas: 'Setiap keturunan mendapat T dari satu induk dan t dari induk lain.' }] },
+  /* Tiap mata kuliah: 14 topik pertemuan kuliah. UTS (setelah pertemuan 7) dan UAS dibuat otomatis.
+     ringkasan[] dan poin{} opsional, nomor mengikuti pertemuan 1-14. */
+  matakuliah: [
+    { id: 1, prodi_id: 1, semester: 3, kode: 'EL2101', nama: 'Sinyal dan Sistem', sks: 3,
+      deskripsi: 'Representasi sinyal waktu kontinu dan diskrit, sistem LTI, serta analisis di domain waktu dan frekuensi.',
+      topik: ['Pengantar sinyal dan sistem', 'Klasifikasi sinyal kontinu dan diskrit', 'Operasi dasar pada sinyal', 'Sistem LTI dan sifat-sifatnya', 'Konvolusi waktu kontinu', 'Konvolusi waktu diskrit', 'Persamaan diferensial dan persamaan beda', 'Deret Fourier', 'Transformasi Fourier waktu kontinu', 'Transformasi Fourier waktu diskrit', 'Sampling dan aliasing', 'Transformasi Laplace', 'Transformasi-Z', 'Analisis sistem di domain frekuensi'],
+      ringkasan: ['Apa itu sinyal dan sistem, contohnya di bidang elektro, serta gambaran isi kuliah.', 'Sinyal kontinu vs diskrit, periodik vs aperiodik, genap/ganjil, serta sinyal energi dan daya.', 'Pergeseran waktu, pencerminan, penskalaan waktu, dan kombinasinya.', 'Sifat linear, tak-berubah waktu, kausal, stabil, dan memori pada sistem.', 'Respons impuls dan integral konvolusi untuk menghitung keluaran sistem.', 'Jumlahan konvolusi dan cara menghitungnya secara grafis maupun tabel.', 'Memodelkan sistem dengan persamaan diferensial (kontinu) dan persamaan beda (diskrit).', 'Menguraikan sinyal periodik menjadi jumlahan sinus dan cosinus.', 'Spektrum sinyal aperiodik dan sifat-sifat transformasi Fourier.', 'DTFT, hubungannya dengan DFT, dan spektrum sinyal diskrit.', 'Teorema sampling Nyquist dan efek aliasing pada sinyal.', 'Transformasi Laplace, daerah konvergensi, dan fungsi alih sistem.', 'Transformasi-Z untuk sistem diskrit dan kestabilannya.', 'Respons frekuensi, diagram Bode sederhana, dan filter ideal.'],
+      poin: { 1: ['Sinyal membawa informasi sebagai fungsi waktu.', 'Sistem mengubah sinyal masukan menjadi keluaran.', 'Contoh: mikrofon, filter audio, sistem kendali motor.'], 4: ['Linear: memenuhi superposisi.', 'Tak-berubah waktu: geseran masukan menggeser keluaran sama besar.', 'Sistem LTI sepenuhnya ditentukan oleh respons impulsnya.'], 11: ['Frekuensi sampling minimal 2 kali frekuensi tertinggi sinyal.', 'Aliasing membuat frekuensi tinggi tampak sebagai frekuensi rendah.', 'Gunakan filter anti-aliasing sebelum sampling.'] } },
+    { id: 2, prodi_id: 1, semester: 3, kode: 'EL2102', nama: 'Elektronika Analog', sks: 3,
+      deskripsi: 'Komponen semikonduktor, rangkaian dioda, transistor, penguat, dan op-amp.',
+      topik: ['Semikonduktor dan sambungan p-n', 'Dioda dan rangkaian penyearah', 'Dioda zener dan regulator tegangan', 'Transistor BJT: prinsip kerja', 'Biasing transistor BJT', 'Penguat common emitter', 'Karakteristik MOSFET', 'Penguat MOSFET', 'Respons frekuensi penguat', 'Penguat diferensial', 'Op-amp ideal', 'Rangkaian dasar op-amp', 'Filter aktif', 'Osilator'],
+      ringkasan: ['Pita energi, doping tipe-n dan tipe-p, serta terbentuknya daerah deplesi.', 'Karakteristik I-V dioda dan penyearah setengah gelombang maupun gelombang penuh.', 'Tegangan tembus zener dan penggunaannya untuk menstabilkan tegangan.', 'Struktur NPN/PNP, mode aktif, jenuh, dan cut-off.', 'Menentukan titik kerja (titik Q) dengan pembagi tegangan.', 'Model sinyal kecil dan penguatan tegangan pada konfigurasi CE.', 'Daerah trioda dan saturasi serta persamaan arus drain.', 'Penguat common source dan perbandingannya dengan BJT.', 'Kapasitansi kopling dan bypass serta frekuensi cut-off.', 'Penguat dengan dua masukan, CMRR, dan penolakan derau.', 'Asumsi op-amp ideal: penguatan tak hingga dan arus masukan nol.', 'Penguat inverting, non-inverting, penjumlah, dan integrator.', 'Filter lolos rendah, lolos tinggi, dan lolos pita dengan op-amp.', 'Syarat Barkhausen dan osilator RC phase-shift serta Wien bridge.'],
+      poin: { 2: ['Penyearah mengubah AC menjadi DC berdenyut.', 'Gelombang penuh memakai jembatan 4 dioda.', 'Kapasitor perata mengurangi riak (ripple).'], 11: ['Penguatan loop terbuka dianggap tak hingga.', 'Tegangan di kedua masukan dianggap sama (virtual short).', 'Arus masuk ke terminal masukan dianggap nol.'] } },
+    { id: 3, prodi_id: 1, semester: 3, kode: 'EL2103', nama: 'Probabilitas dan Statistika', sks: 3,
+      deskripsi: 'Dasar probabilitas, variabel acak, distribusi, dan inferensi statistik untuk rekayasa.',
+      topik: ['Pengantar probabilitas', 'Aksioma dan probabilitas bersyarat', 'Teorema Bayes', 'Variabel acak diskrit', 'Variabel acak kontinu', 'Distribusi normal', 'Ekspektasi dan varians', 'Distribusi bersama', 'Teorema limit pusat', 'Statistika deskriptif', 'Estimasi titik dan interval', 'Uji hipotesis', 'Regresi linear sederhana', 'Statistika untuk data rekayasa'],
+      ringkasan: ['Ruang sampel, kejadian, dan cara menghitung peluang sederhana.', 'Aksioma Kolmogorov, kejadian saling bebas, dan peluang bersyarat.', 'Memperbarui peluang berdasarkan bukti baru.', 'Fungsi massa peluang serta distribusi binomial dan Poisson.', 'Fungsi kepadatan peluang serta distribusi seragam dan eksponensial.', 'Kurva normal, nilai z, dan tabel distribusi normal baku.', 'Nilai harapan, varians, dan sifat-sifatnya.', 'Distribusi gabungan, marginal, dan kovarians.', 'Mengapa rata-rata sampel cenderung berdistribusi normal.', 'Ukuran pemusatan, penyebaran, dan visualisasi data.', 'Menaksir parameter populasi dan selang kepercayaan.', 'Hipotesis nol, nilai-p, dan kesalahan tipe I/II.', 'Garis regresi, koefisien korelasi, dan interpretasinya.', 'Studi kasus: analisis data pengukuran sensor.'],
+      poin: { 3: ['P(A|B) = P(B|A) × P(A) / P(B).', 'P(A) disebut peluang prior, P(A|B) peluang posterior.'], 9: ['Berlaku untuk ukuran sampel cukup besar (umumnya n ≥ 30).', 'Menjadi dasar banyak metode inferensi.'] } },
+    { id: 4, prodi_id: 1, semester: 3, kode: 'EL2104', nama: 'Sistem Mikrokontroler', sks: 2,
+      deskripsi: 'Arsitektur dan pemrograman mikrokontroler untuk antarmuka sensor, aktuator, dan komunikasi.',
+      topik: ['Arsitektur mikrokontroler', 'Lingkungan pengembangan dan Arduino', 'GPIO digital', 'ADC dan sensor analog', 'PWM untuk aktuator', 'Interupsi eksternal', 'Timer dan counter', 'Komunikasi UART', 'Protokol I2C', 'Protokol SPI', 'Antarmuka sensor dan aktuator', 'Manajemen daya', 'Pengenalan RTOS', 'Proyek mini IoT'],
+      ringkasan: ['CPU, memori, periferal, dan perbedaan mikrokontroler dengan mikroprosesor.', 'Instalasi IDE, struktur program setup() dan loop(), serta unggah program.', 'Membaca tombol dan menyalakan LED dengan pin digital.', 'Konversi analog ke digital, resolusi, dan tegangan referensi.', 'Duty cycle untuk mengatur kecerahan LED dan kecepatan motor.', 'Merespons kejadian tanpa polling terus-menerus.', 'Mengukur waktu dan membuat jeda tanpa delay().', 'Komunikasi serial asinkron dan monitor serial.', 'Bus dua kabel untuk banyak sensor dengan alamat.', 'Komunikasi cepat dengan master-slave dan chip select.', 'Menggabungkan sensor suhu, kelembapan, dan relay.', 'Mode tidur dan strategi hemat baterai.', 'Task, prioritas, dan penjadwalan sederhana.', 'Mengirim data sensor ke dasbor melalui Wi-Fi.'],
+      poin: { 5: ['Duty cycle = waktu ON / periode × 100%.', 'Frekuensi PWM memengaruhi kehalusan kendali motor.'] } },
+    { id: 5, prodi_id: 1, semester: 4, kode: 'EL2201', nama: 'Sistem Kendali', sks: 3,
+      deskripsi: 'Pemodelan sistem dinamik dan perancangan pengendali umpan balik.',
+      topik: ['Pengantar sistem kendali', 'Pemodelan sistem fisik', 'Fungsi alih dan diagram blok', 'Respons waktu orde satu', 'Respons waktu orde dua', 'Kestabilan Routh-Hurwitz', 'Galat keadaan tunak', 'Root locus', 'Respons frekuensi dan diagram Bode', 'Kriteria Nyquist', 'Pengendali PID', 'Penalaan PID', 'Ruang keadaan', 'Studi kasus kendali motor DC'] },
+    { id: 6, prodi_id: 1, semester: 4, kode: 'EL2202', nama: 'Elektromagnetika', sks: 3,
+      deskripsi: 'Medan listrik dan magnet statis serta gelombang elektromagnetik.',
+      topik: ['Analisis vektor', 'Hukum Coulomb dan medan listrik', 'Hukum Gauss', 'Potensial listrik', 'Konduktor dan dielektrik', 'Kapasitansi', 'Persamaan Poisson dan Laplace', 'Medan magnet statis', 'Gaya magnet dan induktansi', 'Hukum Faraday', 'Persamaan Maxwell', 'Gelombang bidang seragam', 'Saluran transmisi', 'Pengantar antena'] },
+    { id: 7, prodi_id: 4, semester: 1, kode: 'IF1101', nama: 'Algoritma dan Pemrograman', sks: 4,
+      deskripsi: 'Dasar berpikir algoritmik dan pemrograman terstruktur dengan Python.',
+      topik: ['Pengantar algoritma', 'Variabel dan tipe data', 'Operator dan ekspresi', 'Percabangan', 'Perulangan', 'Fungsi', 'List dan tuple', 'Dictionary dan set', 'Pengolahan string', 'File input/output', 'Rekursi', 'Pencarian', 'Pengurutan', 'Proyek pemrograman'] },
+    { id: 8, prodi_id: 4, semester: 1, kode: 'IF1102', nama: 'Matematika Diskrit', sks: 3,
+      deskripsi: 'Logika, himpunan, relasi, fungsi, kombinatorika, dan graf.',
+      topik: ['Logika proposisi', 'Logika predikat', 'Metode pembuktian', 'Himpunan', 'Relasi', 'Fungsi', 'Induksi matematika', 'Kombinatorika dasar', 'Permutasi dan kombinasi', 'Relasi rekurensi', 'Teori bilangan dasar', 'Graf', 'Pohon', 'Aplikasi matematika diskrit'] },
+    { id: 9, prodi_id: 10, semester: 1, kode: 'MN1101', nama: 'Pengantar Manajemen', sks: 3,
+      deskripsi: 'Fungsi manajemen, lingkungan organisasi, dan pengambilan keputusan.',
+      topik: ['Konsep dasar manajemen', 'Sejarah pemikiran manajemen', 'Lingkungan organisasi', 'Etika dan tanggung jawab sosial', 'Pengambilan keputusan', 'Perencanaan', 'Strategi organisasi', 'Struktur organisasi', 'Manajemen sumber daya manusia', 'Kepemimpinan', 'Motivasi', 'Komunikasi organisasi', 'Pengendalian', 'Manajemen perubahan'] },
+    { id: 10, prodi_id: 10, semester: 1, kode: 'MN1102', nama: 'Pengantar Akuntansi', sks: 3,
+      deskripsi: 'Siklus akuntansi dan penyusunan laporan keuangan dasar.',
+      topik: ['Akuntansi dan lingkungan bisnis', 'Persamaan dasar akuntansi', 'Analisis transaksi', 'Jurnal umum', 'Buku besar', 'Neraca saldo', 'Jurnal penyesuaian', 'Kertas kerja', 'Laporan keuangan', 'Jurnal penutup', 'Akuntansi perusahaan dagang', 'Persediaan', 'Kas dan pengendalian internal', 'Piutang'] },
   ],
 
-  /* Video yang sudah ada. Satu entri = satu video. */
-  VIDEOS: [
-    { topik: 'sd5-pecahan', kelas: ['sd-5', 'sd-6'], mapel: 'Matematika',
-      judul: 'Pecahan Senilai – Kognix Belajar Ep. 01',
-      deskripsi: 'Mengenal pecahan, arti pecahan senilai, contoh 1/2 = 4/8, dan latihan 3/4 = …/12 bersama robot Kognix.',
-      durasi: '5:19',
-      file: 'kognix-ep01-pecahan-senilai-720p.mp4', poster: 'poster.jpg', subtitle: 'subtitle-id.vtt',
-      youtube: '' },
-    /* Contoh entri YouTube (hapus tanda komentar dan ganti tautannya):
-    { topik: 'sd4-zat', kelas: ['sd-4'], mapel: 'IPAS', judul: 'Wujud Zat', deskripsi: '…', durasi: '4:30',
-      youtube: 'https://www.youtube.com/watch?v=XXXXXXXXXXX' },
-    */
+  /* Soal latihan per pertemuan (nomor = pertemuan kuliah 1-14). Mahasiswa menjawab dengan teks dan/atau foto. */
+  soal: [
+    { kode: 'EL2101', pertemuan: 2, pertanyaan: 'Apakah sinyal x(t) = cos(2πt) + sin(3πt) periodik? Jika ya, tentukan periode fundamentalnya.', petunjuk: 'Cari periode tiap komponen, lalu kelipatan persekutuan terkecilnya. Foto langkah pengerjaanmu.' },
+    { kode: 'EL2101', pertemuan: 5, pertanyaan: 'Hitung y(t) = x(t) * h(t) untuk x(t) = u(t) dan h(t) = e^(-2t) u(t).', petunjuk: 'Tuliskan integral konvolusinya dan batas integrasi untuk t ≥ 0.' },
+    { kode: 'EL2102', pertemuan: 2, pertanyaan: 'Gambarkan rangkaian penyearah gelombang penuh model jembatan beserta sketsa bentuk gelombang keluarannya.', petunjuk: 'Gambar di kertas lalu foto dengan kamera.' },
+    { kode: 'EL2103', pertemuan: 3, pertanyaan: 'Sebuah sensor mendeteksi mesin rusak dengan peluang 98% dan memberi alarm palsu 5%. Jika 2% mesin rusak, berapa peluang mesin benar-benar rusak saat alarm berbunyi?', petunjuk: 'Gunakan teorema Bayes. Tulis jawaban akhir dengan 3 angka desimal.' },
+    { kode: 'IF1101', pertemuan: 4, pertanyaan: 'Tulis program Python yang membaca sebuah bilangan bulat lalu mencetak "genap" atau "ganjil".', petunjuk: 'Boleh diketik atau difoto dari catatan.' },
+    { kode: 'MN1101', pertemuan: 1, pertanyaan: 'Jelaskan empat fungsi manajemen (POAC) dan beri satu contoh penerapannya di organisasi kampus.', petunjuk: '' },
   ],
 };
+
+/* Bank soal pilihan ganda untuk latihan dan tryout.
+   p = pertemuan kuliah 1-14 (1-7 masuk cakupan UTS, 8-14 cakupan UAS), k = indeks kunci (0 = A). */
+window.KOGNIX_SEED.bank = [
+  // EL2101 Sinyal dan Sistem
+  { kode: 'EL2101', p: 2, t: 'mudah', q: 'Periode fundamental sinyal x(t) = cos(4πt) adalah…', o: ['0,25 s', '0,5 s', '2 s', '4π s'], k: 1, b: 'Frekuensi sudut ω₀ = 4π rad/s, sehingga T = 2π/ω₀ = 2π/4π = 0,5 s.' },
+  { kode: 'EL2101', p: 2, t: 'sedang', q: 'Periode fundamental sinyal diskrit x[n] = cos(πn/4) adalah…', o: ['4', '16', '8', 'Tidak periodik'], k: 2, b: 'Ω₀ = π/4. Periode N = 2πk/Ω₀ = 8k; nilai bulat terkecil terjadi saat k = 1, jadi N = 8.' },
+  { kode: 'EL2101', p: 3, t: 'mudah', q: 'Sinyal y(t) = x(t − 3) diperoleh dari x(t) dengan cara…', o: ['Menggeser ke kiri sejauh 3', 'Menggeser ke kanan sejauh 3', 'Memperlebar 3 kali', 'Mencerminkan lalu menggeser 3'], k: 1, b: 'Pengurangan konstanta pada argumen waktu (t − 3) berarti sinyal tertunda, yaitu bergeser ke kanan sejauh 3 satuan.' },
+  { kode: 'EL2101', p: 4, t: 'sedang', q: 'Sistem y(t) = 2x(t) + 3 bersifat…', o: ['Linear dan tak-ubah waktu', 'Linear tetapi berubah terhadap waktu', 'Tidak linear tetapi tak-ubah waktu', 'Tidak linear dan berubah terhadap waktu'], k: 2, b: 'Konstanta +3 membuat masukan nol menghasilkan keluaran 3, sehingga sifat homogenitas gagal (tidak linear). Koefisiennya tidak bergantung pada t, jadi sistem tak-ubah waktu.' },
+  { kode: 'EL2101', p: 4, t: 'mudah', q: 'Sistem LTI waktu kontinu bersifat kausal jika respons impulsnya memenuhi…', o: ['h(t) = 0 untuk t > 0', '∫|h(t)| dt < ∞', 'h(t) = 0 untuk t < 0', 'h(t) fungsi genap'], k: 2, b: 'Kausal berarti keluaran tidak bergantung pada masukan masa depan, yaitu h(t) = 0 untuk t < 0. Syarat ∫|h(t)| dt < ∞ adalah syarat kestabilan BIBO.' },
+  { kode: 'EL2101', p: 6, t: 'sedang', q: 'Jika x[n] = {1, 2} dan h[n] = {1, 1} (keduanya mulai n = 0), hasil konvolusi y[n] = x[n] * h[n] adalah…', o: ['{1, 2, 1}', '{2, 3, 1}', '{1, 3, 3}', '{1, 3, 2}'], k: 3, b: 'y[0] = 1·1 = 1; y[1] = 1·1 + 2·1 = 3; y[2] = 2·1 = 2. Jadi y[n] = {1, 3, 2}.' },
+  { kode: 'EL2101', p: 8, t: 'mudah', q: 'Jika x(t) periodik dan merupakan fungsi genap, koefisien deret Fourier trigonometri yang selalu bernilai nol adalah…', o: ['a₀', 'aₙ', 'bₙ', 'Semua koefisien'], k: 2, b: 'Fungsi genap hanya tersusun dari komponen kosinus (juga genap), sehingga koefisien sinus bₙ = 0.' },
+  { kode: 'EL2101', p: 9, t: 'mudah', q: 'Transformasi Fourier dari impuls δ(t) adalah…', o: ['1', '0', 'δ(ω)', '2πδ(ω)'], k: 0, b: 'X(ω) = ∫δ(t)e^(−jωt) dt = e^0 = 1, artinya impuls memuat semua frekuensi dengan amplitudo sama.' },
+  { kode: 'EL2101', p: 11, t: 'mudah', q: 'Sinyal dengan komponen frekuensi tertinggi 4 kHz harus disampel minimal pada frekuensi…', o: ['2 kHz', '4 kHz', '16 kHz', '8 kHz'], k: 3, b: 'Menurut teorema sampling Nyquist, fs ≥ 2·fmaks = 2 × 4 kHz = 8 kHz.' },
+  { kode: 'EL2101', p: 11, t: 'sedang', q: 'Sinyal sinus 7 kHz disampel pada 10 kHz. Frekuensi alias yang terlihat pada hasil sampling adalah…', o: ['3 kHz', '7 kHz', '10 kHz', '17 kHz'], k: 0, b: 'Batas Nyquist 5 kHz terlampaui. Frekuensi terlipat menjadi |7 − 10| = 3 kHz.' },
+  { kode: 'EL2101', p: 12, t: 'mudah', q: 'Transformasi Laplace dari e^(−2t)u(t) adalah…', o: ['1/(s − 2)', '1/(s + 2)', 's/(s + 2)', '2/s'], k: 1, b: 'L{e^(−at)u(t)} = 1/(s + a) dengan ROC Re{s} > −a. Untuk a = 2 hasilnya 1/(s + 2).' },
+  { kode: 'EL2101', p: 13, t: 'sedang', q: 'Transformasi-Z dari aⁿu[n] beserta daerah konvergensinya adalah…', o: ['z/(z − a), |z| < |a|', '1/(z − a), |z| > |a|', 'z/(z − a), |z| > |a|', 'a/(z − 1), |z| > 1'], k: 2, b: 'Σ aⁿz^(−n) untuk n ≥ 0 adalah deret geometri yang konvergen bila |a/z| < 1, menghasilkan z/(z − a) dengan |z| > |a|.' },
+  { kode: 'EL2101', p: 14, t: 'sedang', q: 'Sistem dengan fungsi alih H(s) = 1/(s + 1) berperilaku sebagai filter…', o: ['Lolos-tinggi', 'Lolos-pita', 'Penolak-pita', 'Lolos-rendah'], k: 3, b: '|H(jω)| = 1/√(1 + ω²): bernilai 1 saat ω = 0 dan menuju 0 saat ω → ∞, jadi frekuensi rendah diloloskan.' },
+  // EL2102 Elektronika Analog
+  { kode: 'EL2102', p: 2, t: 'mudah', q: 'Penyearah setengah gelombang dengan dioda silikon (model jatuh tegangan 0,7 V) diberi sinyal 12 V puncak. Tegangan puncak keluarannya sekitar…', o: ['12 V', '11,3 V', '10,6 V', '6 V'], k: 1, b: 'Vout puncak = Vin puncak − 0,7 V = 12 − 0,7 = 11,3 V.' },
+  { kode: 'EL2102', p: 3, t: 'mudah', q: 'Agar berfungsi sebagai regulator tegangan, dioda zener dipasang dengan…', o: ['Bias maju', 'Tanpa bias', 'Bias mundur di daerah breakdown', 'Bias maju di daerah saturasi'], k: 2, b: 'Zener dirancang bekerja di daerah breakdown bias mundur, tempat tegangannya relatif konstan meski arus berubah.' },
+  { kode: 'EL2102', p: 4, t: 'mudah', q: 'Sebuah BJT di daerah aktif memiliki β = 100 dan arus basis 20 µA. Arus kolektornya adalah…', o: ['2 mA', '0,2 mA', '20 mA', '5 mA'], k: 0, b: 'I_C = β·I_B = 100 × 20 µA = 2 mA.' },
+  { kode: 'EL2102', p: 11, t: 'mudah', q: 'Impedansi masukan op-amp ideal bernilai…', o: ['Nol', '50 Ω', 'Sama dengan impedansi keluaran', 'Tak hingga'], k: 3, b: 'Op-amp ideal tidak menarik arus pada masukannya, sehingga impedansi masukannya tak hingga.' },
+  { kode: 'EL2102', p: 12, t: 'mudah', q: 'Penguat inverting dengan Rf = 100 kΩ dan Rin = 10 kΩ memiliki penguatan tegangan…', o: ['10', '−10', '11', '−11'], k: 1, b: 'Av = −Rf/Rin = −100k/10k = −10. Tanda negatif menunjukkan pembalikan fasa 180°.' },
+  { kode: 'EL2102', p: 12, t: 'sedang', q: 'Penguat non-inverting dengan Rf = 90 kΩ dan R1 = 10 kΩ memiliki penguatan…', o: ['9', '−9', '10', '0,1'], k: 2, b: 'Av = 1 + Rf/R1 = 1 + 90k/10k = 10.' },
+  { kode: 'EL2102', p: 13, t: 'sedang', q: 'Frekuensi cutoff filter RC orde satu dengan R = 1 kΩ dan C = 1 µF adalah sekitar…', o: ['159 Hz', '1 kHz', '1,59 kHz', '6,28 kHz'], k: 0, b: 'fc = 1/(2πRC) = 1/(2π × 10³ × 10⁻⁶) ≈ 159 Hz.' },
+  // EL2103 Probabilitas dan Statistika
+  { kode: 'EL2103', p: 2, t: 'mudah', q: 'Kejadian A dan B saling bebas dengan P(A) = 0,5 dan P(B) = 0,4. Nilai P(A ∩ B) adalah…', o: ['0,9', '0,1', '0,2', '0,45'], k: 2, b: 'Untuk kejadian saling bebas, P(A ∩ B) = P(A)·P(B) = 0,5 × 0,4 = 0,2.' },
+  { kode: 'EL2103', p: 4, t: 'mudah', q: 'Nilai harapan hasil satu kali pelemparan dadu enam sisi yang adil adalah…', o: ['3', '3,5', '4', '6'], k: 1, b: 'E[X] = (1 + 2 + 3 + 4 + 5 + 6)/6 = 21/6 = 3,5.' },
+  { kode: 'EL2103', p: 6, t: 'mudah', q: 'Pada distribusi normal, persentase data yang berada dalam rentang μ ± 1σ sekitar…', o: ['50%', '95%', '99,7%', '68%'], k: 3, b: 'Aturan empiris 68–95–99,7: sekitar 68% data berada dalam satu simpangan baku dari rata-rata.' },
+  { kode: 'EL2103', p: 7, t: 'sedang', q: 'Jika Var(X) = 3, maka Var(2X + 5) adalah…', o: ['6', '11', '12', '17'], k: 2, b: 'Var(aX + b) = a²·Var(X). Konstanta b tidak memengaruhi varians, jadi 2² × 3 = 12.' },
+  { kode: 'EL2103', p: 9, t: 'sedang', q: 'Populasi memiliki σ = 10. Simpangan baku rata-rata sampel berukuran n = 25 adalah…', o: ['10', '0,4', '5', '2'], k: 3, b: 'Galat baku rata-rata sampel = σ/√n = 10/√25 = 2.' },
+  { kode: 'EL2103', p: 10, t: 'mudah', q: 'Median dari data 3, 7, 1, 9, 5 adalah…', o: ['5', '7', '3', '4,5'], k: 0, b: 'Data terurut: 1, 3, 5, 7, 9. Nilai tengahnya 5.' },
+  { kode: 'EL2103', p: 12, t: 'sedang', q: 'Pada uji hipotesis dengan α = 0,05 diperoleh p-value 0,03. Keputusan yang tepat adalah…', o: ['Gagal menolak H₀', 'Tolak H₀', 'H₁ pasti benar', 'Uji harus diulang'], k: 1, b: 'p-value (0,03) < α (0,05), sehingga H₀ ditolak. Ini tidak membuktikan H₁ pasti benar, hanya bukti cukup untuk menolak H₀.' },
+  // EL2104 Sistem Mikrokontroler
+  { kode: 'EL2104', p: 3, t: 'mudah', q: 'Pada Arduino, perintah untuk menjadikan sebuah pin sebagai keluaran adalah…', o: ['digitalWrite(pin, HIGH)', 'pinMode(pin, OUTPUT)', 'analogRead(pin)', 'Serial.begin(9600)'], k: 1, b: 'pinMode() mengatur arah pin. digitalWrite() baru dipakai setelah pin diatur sebagai OUTPUT.' },
+  { kode: 'EL2104', p: 4, t: 'sedang', q: 'ADC 10-bit dengan tegangan referensi 5 V membaca nilai 512. Tegangan masukannya sekitar…', o: ['1,25 V', '5 V', '2,5 V', '0,5 V'], k: 2, b: 'V = nilai × Vref / 2¹⁰ = 512 × 5 / 1024 = 2,5 V.' },
+  { kode: 'EL2104', p: 5, t: 'mudah', q: 'Sinyal PWM 5 V dengan duty cycle 25% menghasilkan tegangan rata-rata…', o: ['1,25 V', '2,5 V', '3,75 V', '5 V'], k: 0, b: 'V rata-rata = duty cycle × V puncak = 0,25 × 5 V = 1,25 V.' },
+  { kode: 'EL2104', p: 8, t: 'sedang', q: 'UART 9600 baud dengan format 8N1 (1 start, 8 data, 1 stop bit) dapat mengirim paling banyak sekitar… karakter per detik.', o: ['9600', '1200', '800', '960'], k: 3, b: 'Setiap karakter butuh 10 bit, sehingga 9600 / 10 = 960 karakter per detik.' },
+  { kode: 'EL2104', p: 9, t: 'mudah', q: 'Dua jalur yang digunakan protokol I2C adalah…', o: ['SDA dan SCL', 'MOSI dan MISO', 'TX dan RX', 'D+ dan D−'], k: 0, b: 'I2C memakai SDA (data) dan SCL (clock) bersama untuk banyak perangkat dengan pengalamatan.' },
+  { kode: 'EL2104', p: 10, t: 'mudah', q: 'Pada SPI, perangkat slave yang diajak berkomunikasi dipilih melalui jalur…', o: ['SCL', 'SDA', 'CS/SS (chip select)', 'RX'], k: 2, b: 'Master menurunkan jalur CS/SS milik slave yang dituju. Tiap slave biasanya punya jalur CS sendiri.' },
+  // IF1101 Algoritma dan Pemrograman
+  { kode: 'IF1101', p: 2, t: 'mudah', q: 'Di Python, hasil type(3.0) adalah…', o: ["<class 'int'>", "<class 'float'>", "<class 'str'>", "<class 'double'>"], k: 1, b: '3.0 memiliki titik desimal sehingga bertipe float. Python tidak memiliki tipe bawaan bernama double.' },
+  { kode: 'IF1101', p: 5, t: 'mudah', q: 'list(range(2, 10, 3)) menghasilkan…', o: ['[2, 5, 8]', '[2, 5, 8, 11]', '[3, 6, 9]', '[2, 3, 4]'], k: 0, b: 'range(awal, batas, langkah) dimulai dari 2, bertambah 3, dan berhenti sebelum 10: 2, 5, 8.' },
+  { kode: 'IF1101', p: 12, t: 'sedang', q: 'Kompleksitas waktu pencarian biner (binary search) pada list terurut berisi n elemen adalah…', o: ['O(1)', 'O(n)', 'O(log n)', 'O(n log n)'], k: 2, b: 'Setiap langkah membuang separuh data, sehingga banyak langkah sebanding dengan log₂ n.' },
+  // MN1101 Pengantar Manajemen
+  { kode: 'MN1101', p: 1, t: 'mudah', q: 'Fungsi manajemen yang menetapkan tujuan serta cara mencapainya disebut…', o: ['Pengorganisasian', 'Perencanaan', 'Pengarahan', 'Pengendalian'], k: 1, b: 'Perencanaan (planning) adalah fungsi pertama dalam POAC: menentukan tujuan dan langkah untuk mencapainya.' },
+  { kode: 'MN1101', p: 11, t: 'mudah', q: 'Teori hierarki kebutuhan dalam motivasi dikemukakan oleh…', o: ['Frederick Herzberg', 'Douglas McGregor', 'Abraham Maslow', 'Frederick Taylor'], k: 2, b: 'Abraham Maslow menyusun kebutuhan manusia secara bertingkat, dari kebutuhan fisiologis hingga aktualisasi diri.' },
+];
